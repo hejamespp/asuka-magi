@@ -1,0 +1,60 @@
+{
+  "name": "@double_geste/agent-standup",
+  "version": "1.56.0",
+  "description": "Your Claude Code, Codex and Mistral Vibe agents as a live video call, from the terminal: a local page in your browser, plus one-line status for status bars. Free, open source, zero token cost.",
+  "bin": {
+    "agent-standup": "bin/agent-standup.js"
+  },
+  "main": "server.js",
+  "files": [
+    "bin",
+    "server.js",
+    "boards.js",
+    "steps.js",
+    "codex.js",
+    "vibe.js",
+    "antigravity.js",
+    "cursor.js",
+    "ask.js",
+    "limits.js",
+    "reply.js",
+    "kokoro.js",
+    "kokoro-worker.js",
+    "supertonic-worker.js",
+    "zh-g2p.js",
+    "demo.js",
+    "public",
+    "examples",
+    "media",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Atoll92/agent-standup.git"
+  },
+  "homepage": "https://agent-standup.com",
+  "bugs": {
+    "url": "https://github.com/Atoll92/agent-standup/issues"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "codex",
+    "agents",
+    "sub-agents",
+    "monitoring",
+    "viewer",
+    "statusline",
+    "standup"
+  ],
+  "author": "Double Geste",
+  "publishConfig": {
+    "access": "public"
+  }
+}

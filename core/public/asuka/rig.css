@@ -1,0 +1,58 @@
+.ak-rig{display:block;width:100%;height:100%;overflow:hidden;isolation:isolate;pointer-events:none;vertical-align:middle}
+.ak-rig g,.ak-rig use{transform-box:view-box}
+.ak-rig .ak-world{transform-origin:500px 620px}
+.ak-rig.ak-wide .ak-world{transform:scale(.826)}
+.ak-rig .ak-breath{animation:akAir var(--ak-b) ease-in-out var(--ak-d) infinite;transform-origin:500px 620px}
+.ak-rig .ak-pivot{transform-origin:500px 473px;transition:transform .55s cubic-bezier(.23,.7,.2,1)}
+.ak-rig .ak-nod{transform-origin:500px 462px}
+.ak-rig .ak-blink{opacity:0;animation:akLash var(--ak-e) steps(1,end) var(--ak-d) infinite}
+.ak-rig:is([data-mood=nap],[data-mood=angry],[data-mood=tsun],[data-mood=happy],[data-mood=wink]) .ak-blink{animation:none}
+.ak-rig:is([data-mood=nap],[data-mood=angry],[data-mood=tsun],[data-mood=happy]) .ak-mouth{visibility:hidden}
+.ak-rig[data-mood=wink] .ak-b1{opacity:1}
+.ak-rig.ak-say .ak-mouth{display:inline!important;animation:akLip .48s steps(1,end) infinite}
+.ak-rig.ak-say .ak-nod,.tile.speaking .ak-nod{animation:akSpeech .68s ease-in-out infinite}
+.ak-rig .ak-hand{transform-origin:500px 620px}
+.ak-rig.ak-type .ak-hand{animation:akKey .37s ease-in-out var(--ak-d) infinite}
+.ak-rig.ak-type .ak-right{animation-delay:calc(var(--ak-d) - .185s)}
+.ak-rig .ak-laptop{transform:translateY(185px);visibility:hidden;transition:transform .36s,visibility .36s}
+.tile.lap .ak-rig:not([data-mood=nap]) .ak-laptop,.ak-rig.ak-lid:not([data-mood=nap]) .ak-laptop{transform:translateY(0);visibility:visible}
+.ak-rig .ak-pop,.ak-rig .ak-sleep{display:none}
+.ak-rig[data-mood=angry] .ak-fury,.ak-rig[data-mood=tilt] .ak-question,.ak-rig[data-mood=tsun] .ak-shy,.ak-rig[data-mood=happy] .ak-stars,.ak-rig[data-mood=wink] .ak-stars,.ak-rig[data-mood=nap] .ak-sleep{display:inline}
+.ak-rig[data-mood=tilt] .ak-pivot{transform:translate(-8px,3px) rotate(-8deg)}
+.ak-rig[data-mood=tilt] .ak-question{transform-origin:790px 289px;animation:akQuestion 2.2s ease-in-out infinite}
+.ak-rig[data-mood=tsun] .ak-pivot{transform:translate(5px,1px) rotate(4deg)}
+.ak-rig[data-mood=tsun] .ak-shy{animation:akFloat 1.7s ease-in-out infinite}
+.ak-rig[data-mood=angry] .ak-nod{animation:akShake 1.65s ease-in-out var(--ak-d) infinite}
+.ak-rig[data-mood=angry] .ak-fury{transform-origin:752px 266px;animation:akPuff .85s ease-in-out infinite}
+.ak-rig .ak-stars use{animation:akGlow 1.25s ease-in-out infinite}
+.ak-rig .ak-stars use:nth-child(even){animation-delay:-.64s}
+.ak-rig[data-mood=nap] .ak-pivot{transform:translate(-26px,103px) rotate(-11deg)}
+.ak-rig[data-mood=nap] .ak-breath{animation-duration:4.9s}
+.ak-rig[data-mood=nap] .ak-hands{visibility:hidden}
+.ak-rig .ak-zzz{animation:akDream 3s ease-in-out var(--ak-d) infinite}
+.ak-rig .ak-background{transition:filter .55s}
+.ak-rig[data-mood=nap] .ak-background{filter:saturate(.82) brightness(.91)}
+.ak-rig .ak-sleep{transform-origin:500px 620px}
+.ak-rig.ak-wide .ak-sleep{transform:scale(.826)}
+.ak-rig.ak-off *,.ak-rig.ak-pause *{animation-play-state:paused!important}
+@keyframes akAir{50%{transform:translateY(-7px)}}
+@keyframes akLash{0%,39.5%,100%{opacity:0}36%{opacity:1}}
+@keyframes akLip{0%,45%,70%{opacity:1}25%,62%,93%{opacity:0}}
+@keyframes akSpeech{33%{transform:translateY(-4px) rotate(-.64deg)}72%{transform:translateY(1px) rotate(.55deg)}}
+@keyframes akKey{50%{transform:translateY(-14px)}}
+@keyframes akQuestion{50%{transform:rotate(13deg) translateY(-17px)}}
+@keyframes akPuff{55%{transform:scale(1.18)}}
+@keyframes akFloat{50%{transform:translate(5px,-16px)}}
+@keyframes akShake{0%,36%,100%{transform:translateX(0)}7%,21%{transform:translateX(-5px)}14%,28%{transform:translateX(5px)}}
+@keyframes akDream{0%{opacity:0;transform:translate(-12px,23px)}35%,65%{opacity:1}100%{opacity:0;transform:translate(16px,-32px)}}
+@keyframes akGlow{50%{opacity:.34;transform:translateY(-13px)}}
+@media(prefers-reduced-motion:reduce){.ak-rig *{animation:none!important;transition:none!important}}
+
+.ak-weather{animation:envTwinkle 3.3s ease-in-out var(--ak-d) infinite}
+.ak-rig[data-scene=nerv] .ak-weather{animation-name:envRadar;animation-duration:3.8s}
+.ak-rig[data-scene=school] .ak-weather{animation-name:envPetal;animation-duration:5.4s}
+.ak-rig:is([data-scene=plug],[data-scene=ramen]) .ak-weather{animation-name:envRise;animation-duration:4s}
+@keyframes envRise{0%{opacity:0;transform:translateY(25px)}25%,60%{opacity:.9}100%{opacity:0;transform:translate(14px,-95px)}}
+@keyframes envTwinkle{0%,85%,100%{opacity:0}45%{opacity:.94;transform:translateY(-11px)}}
+@keyframes envRadar{0%,100%{opacity:0;transform:translateY(-96px)}10%{opacity:.15}50%{opacity:.84;transform:translateY(22px)}88%{opacity:0}}
+@keyframes envPetal{0%{opacity:0;transform:translate(-15px,-130px)}40%{opacity:1;transform:translate(18px,-40px)}100%{opacity:0;transform:translate(-25px,70px)}}

@@ -1,0 +1,109 @@
+name: Verify Windows release
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      INSTALLER: ASUKA-MAGI-Setup-1.0.0-x64.exe
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Download and verify v1.0.0 from this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download v1.0.0 --repo $env:GITHUB_REPOSITORY --dir $env:RUNNER_TEMP --pattern $env:INSTALLER --pattern SHA256SUMS.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Release download failed' }
+          $sums = Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt'
+          $pattern = '^([0-9a-fA-F]{64})\s+\*?(?:\./)?(?:dist/)?' + [regex]::Escape($env:INSTALLER) + '\s*$'
+          $entry = @(Select-String -LiteralPath $sums -Pattern $pattern)
+          if ($entry.Count -ne 1) { throw 'The manifest must contain one checksum for the installer' }
+          $expected = $entry[0].Matches[0].Groups[1].Value
+          $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $env:RUNNER_TEMP $env:INSTALLER)).Hash
+          if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
+          Write-Host "Verified SHA-256 $actual"
+
+      - name: Install, launch with a synthetic Codex session, close and uninstall
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Join-Path $env:RUNNER_TEMP $env:INSTALLER
+          $install = Join-Path $env:LOCALAPPDATA 'Programs\ASUKA MAGI'
+          $exe = Join-Path $install 'ASUKA MAGI.exe'
+          $uninstaller = Join-Path $install 'Uninstall.exe'
+          $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\io.github.hejamespp.asukamagi'
+          $desktopLink = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'ASUKA MAGI.lnk'
+          $menuLink = Join-Path ([Environment]::GetFolderPath('Programs')) 'ASUKA MAGI.lnk'
+          $prefs = Join-Path $env:APPDATA 'asuka-magi\prefs.json'
+          if ((Test-Path $install) -or (Test-Path $prefs)) { throw 'Expected a clean hosted runner' }
+
+          $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'magi-test-codex'
+          $now = [DateTime]::UtcNow
+          $id = [guid]::NewGuid().ToString()
+          $sessionDir = Join-Path $env:CODEX_HOME ('sessions/' + $now.ToString('yyyy/MM/dd'))
+          New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null
+          $rollout = Join-Path $sessionDir ('rollout-' + $now.ToString('yyyy-MM-ddTHH-mm-ss') + '-' + $id + '.jsonl')
+          $ts = $now.ToString('o')
+          @(
+            @{ timestamp = $ts; type = 'session_meta'; payload = @{ id = $id; cwd = $env:RUNNER_TEMP; source = 'cli' } }
+            @{ timestamp = $ts; type = 'event_msg'; payload = @{ type = 'task_started'; turn_id = 'test-turn' } }
+            @{ timestamp = $ts; type = 'event_msg'; payload = @{ type = 'user_message'; message = 'Verify the Windows release' } }
+          ) | ForEach-Object { ConvertTo-Json -InputObject $_ -Compress -Depth 5 } | Set-Content -LiteralPath $rollout -Encoding utf8NoBOM
+
+          $app = $null
+          try {
+            $installer = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
+            if ($installer.ExitCode -ne 0) { throw "Installer returned $($installer.ExitCode)" }
+            foreach ($path in @($exe, $uninstaller, $desktopLink, $menuLink, $uninstallKey)) {
+              if (!(Test-Path -LiteralPath $path)) { throw "Missing $path" }
+            }
+            $shell = New-Object -ComObject WScript.Shell
+            foreach ($link in @($desktopLink, $menuLink)) {
+              if ($shell.CreateShortcut($link).TargetPath -ne $exe) { throw "Wrong shortcut target for $link" }
+            }
+            if ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -ne '1.0.0') { throw 'Unexpected registry version' }
+            Write-Host 'Verified installation, shortcuts and uninstall registration'
+
+            $app = Start-Process -FilePath $exe -WorkingDirectory $install -PassThru
+            $deadline = [DateTime]::UtcNow.AddSeconds(90)
+            do {
+              Start-Sleep -Milliseconds 500
+              $app.Refresh()
+              if ($app.HasExited) { throw "ASUKA MAGI exited early with code $($app.ExitCode)" }
+              $hasWindow = $app.MainWindowHandle -ne [IntPtr]::Zero -and $app.MainWindowTitle -like '*ASUKA MAGI*'
+              $ready = $hasWindow -and (Test-Path -LiteralPath $prefs)
+            } until ($ready -or [DateTime]::UtcNow -ge $deadline)
+            if (!$ready) { throw "Startup timed out. Window found = $hasWindow. Preferences found = $(Test-Path -LiteralPath $prefs)" }
+            $settings = Get-Content -LiteralPath $prefs -Raw | ConvertFrom-Json
+            if (!$settings.view) { throw 'Preferences contain no selected view' }
+            Write-Host "Window '$($app.MainWindowTitle)' and preferences verified, view '$($settings.view)'"
+            if (!$app.CloseMainWindow()) { throw 'Could not send the normal close request' }
+            if (!$app.WaitForExit(20000)) { throw 'Application did not close in time' }
+            if ($app.ExitCode -ne 0) { throw "Application returned $($app.ExitCode)" }
+          } finally {
+            if ($app -and !$app.HasExited) {
+              $app.Kill($true)
+              $null = $app.WaitForExit(10000)
+            }
+            if (Test-Path -LiteralPath $uninstaller) {
+              $uninstall = Start-Process -FilePath $uninstaller -ArgumentList '/S' -PassThru -Wait
+              if ($uninstall.ExitCode -ne 0) { throw "Uninstaller returned $($uninstall.ExitCode)" }
+            }
+          }
+          $deadline = [DateTime]::UtcNow.AddSeconds(30)
+          do {
+            Start-Sleep -Milliseconds 500
+            $remaining = @($exe, $uninstaller, $desktopLink, $menuLink, $uninstallKey) | Where-Object { Test-Path -LiteralPath $_ }
+          } until (!$remaining -or [DateTime]::UtcNow -ge $deadline)
+          if ($remaining) { throw "Uninstall left registered files or shortcuts: $remaining" }
+          if (!(Test-Path -LiteralPath $prefs)) { throw 'Uninstall removed preferences' }
+          Write-Host 'Verified normal shutdown, silent uninstall and preserved preferences'

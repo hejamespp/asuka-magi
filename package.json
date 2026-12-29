@@ -1,0 +1,18 @@
+{
+  "name": "asuka-magi",
+  "version": "1.0.0",
+  "productName": "ASUKA MAGI",
+  "description": "Local Codex mission console with illustrated, reactive operators",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "author": "hejamespp",
+  "scripts": {
+    "start": "node desktop/dev.cjs",
+    "test": "node qa/check.cjs",
+    "stage": "bash scripts/stage.sh",
+    "dist": "npm run stage && bash scripts/pack.sh"
+  },
+  "devDependencies": {
+    "resedit": "3.1.1"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+tmp/
+cache/
+*.log
+.env*
+*.local
+*.bak
+qa/*.jpg
+qa/*.png
+qa/*.mp4

@@ -1,0 +1,292 @@
+/* Pilot equipment bay. Keep the artwork bright against a charcoal chassis. */
+#ak-wardrobe.magi-bay {
+  --bay-hot:var(--accent,#ff663b);
+  --bay-light:var(--ok,#55ebba);
+  --bay-edge:#44504e;
+  --bay-type:"DejaVu Sans Mono",Consolas,monospace;
+  --bay-snip:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  --bay-bezel:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  --bay-ribbon:repeating-linear-gradient(116deg,currentColor 0 5px,transparent 5px 9px);
+  width:min(1060px,96vw);
+  max-height:min(96svh,880px);
+  max-width:none;
+  border:1px solid #68706a;
+  outline:none;
+  border-radius:0;
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);
+  background:#111719;
+  color:#eeeae1;
+  box-shadow:inset 0 0 0 3px #080c0e;
+  --ak-muted:#98a8a6;
+}
+#ak-wardrobe.magi-bay::backdrop {background:#040809c7;backdrop-filter:blur(5px) saturate(.6)}
+#ak-wardrobe.magi-bay .ak-hdr {
+  padding:10px 20px;
+  background:linear-gradient(114deg,#ff673b16 0 27%,transparent 27%),
+             linear-gradient(#2b3435,#171e20 84%,#111719);
+  border-top:3px solid var(--bay-hot);
+  border-bottom:1px solid var(--bay-edge);
+}
+#ak-wardrobe.magi-bay .ak-hdr>div {gap:13px}
+#ak-wardrobe.magi-bay .ak-hdr>div>.ak-icon {display:none}
+#ak-wardrobe.magi-bay h2 {font-size:18px;letter-spacing:.1em;flex-shrink:0}
+#ak-wardrobe.magi-bay .bay-unit {
+  background:var(--bay-hot);
+  color:#110e0c;
+  padding:1px 10px;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font:1000 italic 23px/1.27 system-ui,sans-serif;
+  letter-spacing:-.055em;
+  clip-path:var(--bay-snip);
+}
+#ak-wardrobe.magi-bay .bay-unit i {font:800 10px var(--bay-type);letter-spacing:.07em}
+#ak-wardrobe.magi-bay #ak-edit-name {padding-left:14px;border-left:1px solid #69716d;margin:0;color:#c1ccc8;font-size:12px}
+#ak-wardrobe.magi-bay .ak-hdr:after {
+  content:"";height:15px;width:clamp(30px,6vw,88px);background:var(--bay-ribbon);
+  color:#67746d;margin-left:auto;flex:none;
+}
+#ak-wardrobe.magi-bay .ak-close {
+  position:relative;order:1;display:flex;align-items:center;justify-content:center;
+  width:32px;height:31px;background:#1b2225;border:1px solid #636e68;border-radius:0;
+  box-shadow:inset 0 1px #ffffff16,0 2px #070a0b;color:#e6ece5;margin-left:8px;
+}
+#ak-wardrobe.magi-bay .ak-close:hover {color:#0f1110;background:var(--bay-hot);border-color:#ff976e}
+#ak-wardrobe.magi-bay .ak-columns {
+  grid-template-columns:minmax(0,43fr) minmax(0,57fr);
+  gap:18px;padding:15px 0 15px 18px;
+  background:radial-gradient(circle at 15% 8%,#19403c26,transparent 60%),
+    linear-gradient(#96a9a507 1px,transparent 1px) center / 18px 18px,
+    linear-gradient(90deg,#96a9a507 1px,transparent 1px) center / 18px 18px;
+  scrollbar-color:#53615d transparent;scrollbar-width:thin;
+}
+#ak-wardrobe.magi-bay .ak-options,#ak-wardrobe.magi-bay .ak-left {
+  scrollbar-color:#53615d transparent;scroll-padding:10px;
+}
+#ak-wardrobe.magi-bay .ak-options {padding:0 17px 4px 16px;border-left:1px solid #35403f;min-width:0}
+#ak-wardrobe.magi-bay .ak-left {padding:0 3px 4px 0;min-width:0}
+#ak-wardrobe.magi-bay .bay-frame {
+  position:relative;overflow:hidden;background:#070c0d;
+  border:1px solid #62706a;box-shadow:0 2px 0 #070b0d;
+}
+#ak-wardrobe.magi-bay .bay-monitor {padding:4px 9px;display:flex;align-items:center;gap:9px;user-select:none}
+#ak-wardrobe.magi-bay .bay-monitor span {
+  font:700 10px var(--bay-type);color:var(--bay-light);display:flex;gap:6px;align-items:center;letter-spacing:.13em;
+}
+#ak-wardrobe.magi-bay .bay-monitor span:before {
+  content:"";display:block;box-shadow:0 0 5px #55ebba55;background:currentColor;width:6px;height:6px;
+}
+#ak-wardrobe.magi-bay .bay-monitor i {
+  flex:1;height:6px;background:repeating-linear-gradient(90deg,#476159 0 1px,transparent 1px 6px);
+}
+#ak-wardrobe.magi-bay .bay-monitor b {color:var(--bay-light);font-size:11px;letter-spacing:.09em}
+#ak-wardrobe.magi-bay .ak-left #ak-fit {
+  max-width:min(100%,54svh);margin:auto;outline:none;box-shadow:none;border-radius:0;
+}
+#ak-wardrobe.magi-bay #ak-fit:after {
+  content:"";position:absolute;inset:7px;pointer-events:none;
+  --tick:linear-gradient(#fff8ee,#fff8ee);
+  background:var(--tick) left top / 15px 2px,var(--tick) left top / 2px 15px,
+    var(--tick) right top / 15px 2px,var(--tick) right top / 2px 15px,
+    var(--tick) left bottom / 15px 2px,var(--tick) left bottom / 2px 15px,
+    var(--tick) right bottom / 15px 2px,var(--tick) right bottom / 2px 15px;
+  background-repeat:no-repeat;opacity:.88;filter:drop-shadow(0 1px 1px #000a);
+}
+#ak-wardrobe.magi-bay .ev-quote {
+  margin:0;max-width:none;padding:8px 9px;gap:9px;
+  background:linear-gradient(90deg,#232724,#141b1b);
+  box-shadow:none;color:#f6eddf;border-top:1px solid #4b5048;border-radius:0;
+  font-size:12px;font-weight:550;line-height:1.55;
+}
+#ak-wardrobe.magi-bay .ev-quote:before {display:none}
+#ak-wardrobe.magi-bay .ev-quote b {
+  background:var(--bay-hot);transform:none;clip-path:var(--bay-snip);border-radius:0;
+  color:#130d0b;font-weight:800;font-size:11px;padding:2px 9px;
+}
+#ak-wardrobe.magi-bay .ak-subheading {
+  display:flex;align-items:center;gap:8px;color:#f6eee0;font-size:13px;
+  letter-spacing:.08em;line-height:19px;margin:0 0 7px;
+}
+#ak-wardrobe.magi-bay .ak-options>div+div,#ak-wardrobe.magi-bay .ak-left .ak-subheading {margin-top:12px}
+#ak-wardrobe.magi-bay .ak-subheading:before {
+  content:"";display:block;background:var(--bay-hot);height:12px;width:4px;
+  transform:none;border-radius:0;box-shadow:3px 0 0 #ff663b3d;
+}
+#ak-wardrobe.magi-bay .ak-left .ak-subheading:before {background:var(--bay-light);box-shadow:3px 0 0 #55ebba40}
+#ak-wardrobe.magi-bay .ak-subheading .bay-stamp {
+  font:700 10px var(--bay-type);letter-spacing:.09em;color:#98a8a6;display:flex;align-items:center;gap:8px;flex:1
+}
+#ak-wardrobe.magi-bay .ak-subheading .bay-stamp:after {content:"";height:1px;background:#35403f;flex:1}
+#ak-wardrobe.magi-bay .ak-subheading span {font-size:11px;color:#a9b9b6;font-weight:500}
+#ak-wardrobe.magi-bay .ak-choices,#ak-wardrobe.magi-bay .ak-actions {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+}
+#ak-wardrobe.magi-bay [data-cat=props] .ak-choices {grid-template-columns:repeat(4,minmax(0,1fr))}
+#ak-wardrobe.magi-bay [data-cat=acc] .ak-choices {grid-template-columns:repeat(4,minmax(0,1fr))}
+#ak-wardrobe.magi-bay :is(.ak-actions,.ak-choices) button[data-val],
+#ak-wardrobe.magi-bay .ak-panel-bottom button {
+  --rim:#4a5757;
+  --top:#2c3638;
+  --base:#1d2527;
+  --label:#e1e7df;
+  position:relative;isolation:isolate;display:flex;justify-content:flex-start;align-items:center;gap:5px;
+  padding:0 7px;height:35px;min-width:0;border:0;white-space:nowrap;
+  background:linear-gradient(152deg,#ffffff22,transparent 46%),var(--rim);
+  color:var(--label);font-size:12px;font-weight:560;line-height:1.2;letter-spacing:.01em;
+  border-radius:0;clip-path:var(--bay-snip);box-shadow:none;
+  transition:color .12s,filter .15s,transform .12s;
+}
+#ak-wardrobe.magi-bay :is(.ak-actions,.ak-choices) button[data-val]:before,
+#ak-wardrobe.magi-bay .ak-panel-bottom button:before {
+  content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;
+  background:linear-gradient(175deg,var(--top),var(--base) 82%);
+  box-shadow:inset 0 1px #ffffff09,inset 0 -2px #0003;
+}
+#ak-wardrobe.magi-bay .bay-part {
+  display:block;width:25px;height:24px;flex:0 0 auto;
+  filter:drop-shadow(0 1px 1px #0007);color:#9aa9a7;
+}
+#ak-wardrobe.magi-bay button[data-val][aria-pressed=true] .bay-part {color:inherit}
+#ak-wardrobe.magi-bay .ak-actions button[data-val] {
+  height:32px;justify-content:center;gap:7px;font-size:12px;letter-spacing:.05em;
+}
+#ak-wardrobe.magi-bay .ak-actions button[data-val]:after {
+  content:"";order:-1;height:9px;width:4px;display:block;
+  background:#101516;box-shadow:inset 1px 1px #0c1112,1px 1px #ffffff19;
+}
+#ak-wardrobe.magi-bay .ak-actions button[data-val][aria-pressed=true]:after {
+  background:var(--bay-light);box-shadow:0 0 8px #55ebba80;
+}
+#ak-wardrobe.magi-bay :is(.ak-actions,.ak-choices) button[data-val][aria-pressed=true] {
+  --rim:var(--bay-hot);--top:#6d2f1a;--base:#3b1c15;--label:#ffd6ba;
+  font-weight:750;
+}
+#ak-wardrobe.magi-bay .ak-choices button[data-val][aria-pressed=true]:after {
+  content:"";position:absolute;right:0;top:0;width:8px;height:8px;background:var(--bay-hot);clip-path:polygon(0 0,100% 0,100% 100%);
+}
+#ak-wardrobe.magi-bay .ak-actions button[data-val][aria-pressed=true] {
+  --rim:var(--bay-light);--top:#164337;--base:#102c26;--label:var(--bay-light);
+}
+#ak-wardrobe.magi-bay button[data-val]:hover,#ak-wardrobe.magi-bay .ak-panel-bottom button:hover {filter:brightness(1.24)}
+#ak-wardrobe.magi-bay button:not(.ak-close):active {transform:translateY(1px);filter:brightness(.91)}
+#ak-wardrobe.magi-bay button:focus-visible {outline:2px solid #fff7e9;outline-offset:-3px}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val] {
+  position:relative;overflow:hidden;border:1px solid #6a7675;clip-path:var(--bay-bezel);
+  background:#0b0f10;height:clamp(64px,10.7svh,105px);padding:0;
+  color:#f6eee0;font-size:12px;font-weight:670;text-shadow:none;
+}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val] img {
+  height:100%;object-position:center 39%;filter:saturate(.8);z-index:-1;
+}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val]:before {display:none}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val] span {
+  width:100%;position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:7px;
+  padding:4px 7px 4px 11px;background:#0c1012d6;border-top:1px solid #c2d2ce40;
+}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val]:after {
+  content:attr(data-channel);position:absolute;top:0;left:0;right:auto;
+  width:auto;height:auto;clip-path:polygon(0 0,100% 0,100% 68%,76% 100%,0 100%);
+  padding:3px 6px;background:#0c1012dc;color:#f6eee0;font:700 11px var(--bay-type);border-radius:0;
+}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val][aria-pressed=true] {
+  border-color:var(--bay-hot);box-shadow:inset 0 0 0 1px var(--bay-hot);
+}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val][aria-pressed=true] img {filter:none}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val][aria-pressed=true]:after,
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val][aria-pressed=true] span {
+  background:var(--bay-hot);color:#140e0b;border-color:transparent;
+}
+#ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val][aria-pressed=true] span:after {
+  content:"";width:10px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);margin:-2px 1px 0 auto;
+}
+#ak-wardrobe.magi-bay .ak-panel-bottom {
+  padding:11px 18px;gap:10px;background:linear-gradient(#212a2c,#171e20);border-top:1px solid #485655;
+}
+#ak-wardrobe.magi-bay #ak-edit-tip {color:#bdc8c5}
+#ak-wardrobe.magi-bay .ak-panel-bottom button {padding:0 14px;justify-content:center;gap:7px;height:36px;font-size:12.5px}
+#ak-wardrobe.magi-bay .ak-panel-bottom .ak-confirm {
+  --rim:#ff9a6b;--top:#ff804b;--base:#ff5526;--label:#160f0c;
+  padding:0 18px;gap:14px;font-weight:850;font-size:13px;letter-spacing:.05em;
+}
+#ak-wardrobe.magi-bay .ak-confirm i {width:22px;height:12px;color:#3c1a0d;background:var(--bay-ribbon)}
+@media (max-width:1000px){
+  #ak-wardrobe.magi-bay .ak-columns {gap:10px;padding-inline-start:12px}
+  #ak-wardrobe.magi-bay .ak-options {padding-inline:11px}
+  #ak-wardrobe.magi-bay .ak-choices {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:761px) and (max-height:800px){
+  #ak-wardrobe.magi-bay .ak-left #ak-fit {max-width:min(100%,51svh)}
+  #ak-wardrobe.magi-bay .ak-columns {padding-block:11px}
+  #ak-wardrobe.magi-bay .ak-left .ak-subheading,#ak-wardrobe.magi-bay .ak-options>div+div {margin-top:10px}
+  #ak-wardrobe.magi-bay .ak-subheading {margin-bottom:6px}
+  #ak-wardrobe.magi-bay .ak-choices button[data-val] {height:32px}
+  #ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val] {height:clamp(60px,10svh,80px)}
+}
+@media (max-width:875px){
+  #ak-wardrobe.magi-bay [data-cat]:not([data-cat=scenes]) .ak-choices button[data-val] {padding-inline:5px;gap:3px;font-size:11.5px}
+  #ak-wardrobe.magi-bay [data-cat=props] .ak-choices {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #ak-wardrobe.magi-bay .bay-part {width:21px}
+}
+@media (max-width:760px){
+  #ak-wardrobe.magi-bay .ak-columns {padding:10px 12px 14px}
+  #ak-wardrobe.magi-bay .ak-left {padding:0}
+  #ak-wardrobe.magi-bay .ak-options {padding:12px 0 0;border-left:none}
+  #ak-wardrobe.magi-bay .ak-left #ak-fit {max-width:min(100%,43svh)}
+  #ak-wardrobe.magi-bay .bay-frame {position:sticky;top:0;z-index:2}
+  #ak-wardrobe.magi-bay .ak-hdr {padding:8px 12px}
+  #ak-wardrobe.magi-bay .ak-panel-bottom {padding:9px 12px;gap:6px}
+  #ak-wardrobe.magi-bay .ak-panel-bottom button {padding:0 9px;font-size:12px;gap:5px}
+  #ak-wardrobe.magi-bay .ak-panel-bottom .ak-confirm {margin-left:auto;padding:0 13px;gap:9px;font-size:12px}
+  #ak-wardrobe.magi-bay .ak-hdr>div {gap:7px}
+  #ak-wardrobe.magi-bay #ak-edit-name {padding-left:8px}
+  #ak-wardrobe.magi-bay .ak-hdr:after {display:none}
+  #ak-wardrobe.magi-bay h2 {font-size:15px;letter-spacing:.04em}
+  #ak-wardrobe.magi-bay .bay-unit {font-size:20px}
+  #ak-wardrobe.magi-bay .ak-actions button[data-val] {padding-inline:3px;gap:4px}
+}
+@media (max-width:505px){
+  #ak-wardrobe.magi-bay [data-cat]:not([data-cat=scenes]) .ak-choices {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #ak-wardrobe.magi-bay .ak-hdr #ak-edit-name {display:none}
+  #ak-wardrobe.magi-bay .ak-hdr:after {display:block;width:30px}
+  #ak-wardrobe.magi-bay [data-cat=scenes] .ak-choices button[data-val] span {padding:5px 4px 5px 8px;font-size:11px;gap:2px}
+}
+@media (max-width:365px){
+  #ak-wardrobe.magi-bay [data-cat]:not([data-cat=scenes]) .ak-choices {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ak-wardrobe.magi-bay .ak-confirm i {display:none}
+  #ak-wardrobe.magi-bay .ak-panel-bottom button {padding-inline:7px}
+  #ak-wardrobe.magi-bay .ak-panel-bottom .ak-confirm {padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #ak-wardrobe.magi-bay button {transition:none}
+}
+/* Keep long labels clear of the chamfer and give dark accessories an edge. */
+#ak-wardrobe.magi-bay [data-cat=outfits] .ak-choices {grid-template-columns:repeat(4,minmax(0,1fr))}
+#ak-wardrobe.magi-bay [data-cat=acc] .bay-part {filter:drop-shadow(0 0 1px #fff9)}
+#ak-wardrobe.magi-bay [data-cat=hats] .ak-choices button[data-val] {gap:4px;padding-inline:6px;letter-spacing:0}
+#ak-wardrobe.magi-bay [data-cat=hats] .bay-part {width:23px}
+#ak-wardrobe.magi-bay .ak-hdr .ak-close svg {color:inherit}
+@media (min-width:761px) and (max-width:1080px){
+  #ak-wardrobe.magi-bay [data-cat=hats] .bay-part {width:21px}
+  #ak-wardrobe.magi-bay [data-cat=hats] .ak-choices button[data-val] {padding-inline:5px;gap:3px;font-size:11.5px}
+}
+@media (min-width:761px) and (max-width:925px){
+  #ak-wardrobe.magi-bay [data-cat=outfits] .ak-choices {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:761px) and (max-width:808px){
+  #ak-wardrobe.magi-bay [data-cat=hats] .ak-choices {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  #ak-wardrobe.magi-bay .ak-left {display:contents}
+  #ak-wardrobe.magi-bay .ak-columns {padding-top:0;scroll-padding-top:min(47svh,370px)}
+  #ak-wardrobe.magi-bay .bay-frame {box-shadow:0 4px 0 #111719}
+  #ak-wardrobe.magi-bay .ak-left #ak-fit {max-width:min(100%,36svh)}
+}
+@media (max-width:410px) {
+  #ak-wardrobe.magi-bay [data-cat=outfits] .ak-choices {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-height:540px) and (max-width:760px) {
+  #ak-wardrobe.magi-bay .bay-frame {position:relative}
+  #ak-wardrobe.magi-bay .ak-columns {scroll-padding-top:10px}
+}

@@ -1,0 +1,184 @@
+/* The sticker is painted into the unused space behind the views. It never sits on top of a camera or receives clicks. */
+:root {
+  --ev-ink: #101021;
+  --ev-seam: repeating-linear-gradient(115deg, currentColor 0 4px, transparent 4px 7px);
+  --ev-edge: 0 1px 0 2px var(--ev-ink), 0 5px 0 var(--ev-ink);
+  --ev-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 202 144'%3E%3Cg transform='translate(10 4) skewX(-8)' opacity='.13'%3E%3Cg fill='none' stroke='%23e5c7ff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M30 16H153L186 49V93L153 126H30L10 106V36Z'/%3E%3Cpath d='M31 23H151L179 51V91L151 119H31L17 105V37Z' stroke-dasharray='3 4'/%3E%3Cpath d='M48 38h29l10 10v45l-10 10H48L38 93V48ZM56 52v37h13V52ZM98 38h39l10 10v18l-10 10h-21v12h31v15H98V72l10-10h21V52H98Z'/%3E%3C/g%3E%3Cpath fill='%23ff8980' d='M64 8h10l-8 15H56ZM80 8h10l-8 15H72ZM96 8h10l-8 15H88ZM112 8h10l-8 15h-10ZM128 8h10l-8 15h-10ZM64 119h10l-8 15H56ZM80 119h10l-8 15H72ZM96 119h10l-8 15H88ZM112 119h10l-8 15h-10ZM128 119h10l-8 15h-10Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+@media (min-width: 540px) {
+  #stage, #tree, #boardv, #empty {
+    background-image: var(--ev-badge);
+    background-size: clamp(160px, 22%, 320px) auto;
+    background-position: right 5% bottom 8%;
+    background-repeat: no-repeat;
+  }
+}
+:is(#stage,#boardv,#tree,#log,#roster,#dbody,#prefs .pbox,#menu,#switcher #swl,#recap) {
+  scrollbar-color: #686987 transparent;
+  scrollbar-width: thin;
+}
+
+/* Cameras, speech balloons and screen sharing */
+#stage .tile, #pcam {
+  background-color: var(--panel);
+  border-radius: 16px;
+  box-shadow: var(--ev-edge);
+}
+#stage .tile:not(.working,.waiting,.blocked,.stalled,.speaking,.slow) {border-color:#696a85}
+#stage .tile.working, #pcam.working {border-color:var(--gold)}
+#stage .tile.done:not(.speaking,.waiting,.stalled,.blocked,.slow) {border-color:var(--ok)}
+#stage .tile.speaking {
+  border-color: var(--ev-ink);
+  box-shadow: 0 0 0 3px var(--accent), 0 2px 0 5px var(--ev-ink);
+}
+#stage .tile.lead.speaking {box-shadow:0 0 0 3px var(--gold), 0 2px 0 5px var(--ev-ink)}
+#stage .tile > svg:first-child, #pcam > svg:first-child {border-radius:15px}
+body:not(.compact) #stage .tag b, #pcam .tag b {
+  color:var(--ev-ink);
+  background:var(--text);
+  box-shadow:0 1px 0 1.5px var(--ev-ink);
+  font-weight:800;
+}
+body:not(.compact) #stage .lead .tag b {background:var(--gold)}
+body:not(.compact) #stage .tag span:not(.cx), #pcam .tag span:not(.cx),
+#stage .status:is(.working,.done,.waiting), #stage .ticker {
+  background:#181829ef;
+  box-shadow:0 1px 0 1px #161628;
+}
+body:not(.compact) #stage .tag span.tk {color:#f7deb3}
+#stage .tile:is(.speaking,.bye) .bubble, #visit .vsay {
+  background:#fff7e9;
+  color:#262139;
+  border-radius:13px 13px 13px 3px;
+  box-shadow:var(--ev-edge);
+  font-weight:550;
+}
+#visit .vsay {border-radius:13px 13px 3px}
+#stage .tile:is(.speaking,.bye) .bubble small {color:#655c79}
+#present {background:#1a1a2bc9}
+#present .pwin {border-radius:13px;box-shadow:0 0 0 2px #eea05b, 0 3px 0 4px var(--ev-ink)}
+#present .pbar {background:var(--panel2);color:#e7e4f4}
+#present .pbar .r {background:var(--accent)}
+#present .pbar .y, #pbadge {background:var(--gold)}
+#present .pbar .g {background:var(--ok)}
+#pcap {background:#191928f5;box-shadow:inset 4px 0 var(--gold)}
+#reactBar {background:#24243ce8;box-shadow:var(--ev-edge)}
+
+/* Session tabs, activity trail and replay controls */
+#tabs {background:var(--panel)}
+#tabs .stab.on {box-shadow:0 2px var(--ev-ink);background:#443344;color:#ffe5d4}
+#tabs .stab.on i {color:#ffb495}
+#hl, #files, footer {background:var(--panel)}
+#gantt {background-color:var(--ev-ink)}
+footer #pos {color:#ffedc5;font-weight:650;font-variant-numeric:tabular-nums}
+#sps {gap:4px}
+#sps button {box-shadow:0 2px var(--ev-ink)}
+#sps button.on, #menu .seg button.on, #boardv .bft.on {
+  background:var(--gold);
+  color:var(--ev-ink);
+  border-color:var(--gold);
+}
+aside, #detail, #roster {background-color:#232338}
+#roster h3, #detail .hd, aside h2 {color:var(--text);font-weight:750}
+#roster .rr.sel {background:#433448}
+#roster .rr:hover, #log .row:hover {background:#383853}
+#log .row.now {background:#423346;box-shadow:inset 3px 0 var(--accent)}
+#log .row .txt {color:#e0deed}
+
+/* A small smile and cheek marks under the eyes of each original tree node. */
+#tree ul ul > li::before, #tree ul ul > li::after {border-color:#636380}
+#tree .caret {color:var(--gold)}
+#tree .node {
+  max-width:calc(100% - 16px);
+  background:var(--panel);
+  box-shadow:0 2px 0 var(--ev-ink);
+  vertical-align:middle;
+}
+#tree .node .dot {box-shadow:0 0 0 1.5px var(--ev-ink),inset 0 -2px #20142835}
+#tree .node .dot::before {
+  content:"";
+  position:absolute;
+  top:11px;
+  left:8px;
+  width:6px;
+  height:3px;
+  border-bottom:2px solid #2a2233;
+  border-radius:50%;
+}
+#tree .node .dot::after {box-shadow:7px 0 0 #2a2233,-3px 4px 0 -.5px #ff938e,10px 4px 0 -.5px #ff938e}
+#tree .node[data-n="main"] {background:#3d3146}
+#tree .node.done {opacity:.85}
+#tree .node.speaking {box-shadow:0 0 0 2px #ff897f40,0 3px 0 1px var(--ev-ink)}
+#tree .node:hover {border-color:var(--gold)}
+#tree .node :is(b,.stc) {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tree .node b {flex-shrink:.3}
+#tree .node .stc {flex-shrink:0;max-width:45%}
+#tree .node .tl {color:var(--gold)}
+@media (max-width:600px) {
+  #tree {padding:12px 8px}
+  #tree .node {gap:5px}
+  #tree .node b {min-width:min(3em,40%)}
+  #tree .node .tl {max-width:21%}
+  #tree .node .r {font-size:11px}
+}
+
+/* Session board. Each division has the same colour on its label, count and card edge. */
+#boardv .bgrid {gap:13px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+#boardv :is(.bhd,.bcard) {--ev-state:#b1b0cd}
+#boardv :is(.bhd,.bcard).turn {--ev-state:var(--ok)}
+#boardv :is(.bhd,.bcard).working {--ev-state:var(--gold)}
+#boardv :is(.bhd,.bcard).waiting {--ev-state:#8bd4ff}
+#boardv :is(.bhd,.bcard).blocked {--ev-state:var(--accent)}
+#boardv .bcard.gave {--ev-state:var(--warn)}
+#boardv .bhd {color:var(--ev-state);font-weight:750}
+#boardv .bhd i {color:var(--ev-ink);background:var(--ev-state);border-color:transparent}
+#boardv h3.bhd::after, #roster h3::after, #logH::after, #prefs h2::after {
+  content:"";
+  display:inline-block;
+  width:30px;
+  height:9px;
+  vertical-align:middle;
+  margin-left:6px;
+  background:var(--ev-seam);
+  border-radius:2px;
+  opacity:.75;
+}
+#boardv .bcard {
+  min-width:0;
+  background:var(--panel);
+  border-color:var(--line);
+  border-left:4px solid var(--ev-state);
+  border-radius:14px;
+  box-shadow:var(--ev-edge);
+  overflow-wrap:anywhere;
+}
+#boardv .bcard:is(.blocked,:hover,:focus-visible) {border-color:var(--ev-state)}
+#boardv .bcard:hover {background:var(--panel2)}
+#boardv .bcard .bt {font-weight:700}
+#boardv .bcard .bq {color:#fff1dd;border-color:var(--ev-state)}
+#boardv .bdo, #boardv .bpr {background:var(--bg);color:var(--text)}
+#boardv .bdo:hover, #boardv .bpr:hover {background:var(--ok);border-color:var(--ok);color:var(--ev-ink)}
+
+/* Shared pop-ups, settings and character picker */
+#menu, #prefs .pbox, #recap .box, #switcher .sbox, #fpop, #askc .asay {
+  border-radius:16px;
+  box-shadow:var(--ev-edge),0 14px 45px #07061999;
+}
+#menu, #prefs .pbox, #recap .box, #switcher .sbox {border-color:#636385}
+#menu {max-width:calc(100vw - 20px)}
+#menu .seg {background:var(--bg)}
+#prefs .phead {border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:10px}
+#prefs h2::after {margin-left:12px;color:var(--accent)}
+:is(#prefs,#menu) h4, #recap h3, #dbody h3 {color:var(--gold);font-size:11.5px}
+#prefs .pcol {min-width:0}
+:is(#menu,#prefs) .mi:hover {background:#383852}
+:is(#menu,#prefs) .sw {background:#555575;box-shadow:0 0 0 1.5px var(--ev-ink)}
+:is(#menu,#prefs) .sw.on {background:var(--ok)}
+:is(#menu,#prefs) .sw::after {background:#fffaed;box-shadow:0 1px 1px #19192ba8}
+:is(#menu,#prefs) .sw.on::after {background:#192c39}
+#prefs .btn, #recap .btn, #empty .cta, #gate .cta {box-shadow:0 2px 0 var(--ev-ink)}
+#switcher .swr.on {box-shadow:inset 4px 0 var(--accent)}
+#recap .ccard.on {box-shadow:0 0 0 3px #ff898036}
+#recap .ccard:hover {border-color:var(--gold)}
+#recap .ccard .ptag {background:var(--gold);box-shadow:0 1px 0 1px var(--ev-ink)}
+#recap .kpi b {color:var(--ok)}
