@@ -100,10 +100,109 @@ npm run dist
 
 试用之后，欢迎到 [Issues](https://github.com/hejamespp/asuka-magi/issues) 反馈。喜欢的话，给香香点个 Star 吧。
 
+
 ## English
 
-**A fan-made Asuka makeover for Agent Standup.** I love how useful [Agent Standup](https://github.com/Atoll92/agent-standup) is for monitoring multiple sessions, but the default look was not quite my style. ASUKA MAGI keeps its session-monitoring core and reimagines the visual experience for a Codex-focused desktop edition.
+<div align="center">
+  <img src="assets/magi.png" alt="ASUKA MAGI app icon" width="100">
+  <h1>ASUKA MAGI</h1>
+  <p><strong>Give Agent Standup an Asuka makeover.</strong></p>
+  <p>Asuka theme · Local Codex session monitoring · Desktop app</p>
+  <p><a href="https://github.com/hejamespp/asuka-magi/releases/latest"><strong>Download for Windows / Linux</strong></a> · <a href="README.md">中文</a></p>
+</div>
 
-One Asuka per Codex session: each reacts to session activity, and you can customize her outfits, accessories and backdrops. Your call tile uses a chibi Commander Ikari portrait by default. The Windows installer remembers your preferred installation folder.
+<p align="center">
+  <img src="docs/monitor.png" alt="ASUKA MAGI monitoring room: multiple Asuka cards displaying simulated Codex sessions and their statuses" width="100%">
+</p>
 
-[Download from GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest): Windows x64 (`.exe`) or Debian/Ubuntu amd64 (`.deb`). Node.js is not required to run the packaged app. The installers are unsigned; compare their SHA-256 hashes with `SHA256SUMS.txt` on the release page. Open **Settings → 六路场景演练** to try it with simulated sessions. The current interface is in Chinese. Upstream attribution and artwork terms are in [`NOTICE.md`](NOTICE.md).
+I really like [Agent Standup](https://github.com/Atoll92/agent-standup). It's genuinely handy for keeping track of multiple Codex sessions at once. The original look just wasn't quite my style, so I wanted to give this useful tool an Asuka-themed makeover.
+
+**ASUKA MAGI is an unofficial, fan-made Asuka theme for Agent Standup.** It keeps the original session-monitoring core, reimagines the characters, outfits, accessories, scenes and dashboard, and packages everything into a Codex-focused desktop app. No need to reinvent the wheel. The idea is simply to give every working session an Asuka of its own.
+
+### What's changed from Standup?
+
+- **An Asuka-themed monitoring room**: Each card depicts an Asuka representing one Codex session. Her expressions and movements change based on recent activity and waiting time.
+- **Commander Ikari in the call window**: Your tile and the shared-screen preview use a chibi Gendo Ikari portrait by default. Custom avatars you've already selected are preserved.
+- **Lights off when idle**: Once a session ends, Asuka's room gradually goes dark. The lights come back on when a new task starts. Sessions awaiting confirmation or waiting for subagents stay lit.
+- **Dress each Asuka individually**: Click the clothing icon on any card to mix and match outfits, accessories and six different backdrops.
+- **Try different looks anytime**: Enable the six-scene demo in Settings to explore the different scenes without running Codex. The screenshots on this page use simulated sessions.
+
+The practical features of Agent Standup are still here: filtering multiple sessions by status, viewing recent activity and subagents, call views, a relationship graph and a session list. The desktop app reads local records; it does not control Codex on your behalf.
+
+<details>
+<summary>See the call window and wardrobe</summary>
+
+![Demo call with Commander Ikari and Asuka](docs/call.png)
+
+![Asuka's wardrobe and scene selection using simulated sessions](docs/gear.png)
+
+</details>
+
+### Download and install
+
+Download from [GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest). Both installers include the required runtime, so you don't need to install Node.js separately to use the app.
+
+| Platform | v1.0.2 installer | How to install |
+| --- | --- | --- |
+| **Windows x64** | [Download .exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/ASUKA-MAGI-Setup-1.0.2-x64.exe) | Double-click the installer, select Next, then browse for or enter your preferred installation folder and select Install. |
+| **Ubuntu / Debian amd64** | [Download .deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/asuka-magi_1.0.2_amd64.deb) | Run the command below from your download folder, then launch the app from your application menu. |
+
+```sh
+sudo apt install ./asuka-magi_1.0.2_amd64.deb
+```
+
+On Windows, the app is installed for the current user. Choose an empty folder you can write to or an existing installation folder. The default is `%LOCALAPPDATA%\Programs\ASUKA MAGI`. Upgrades remember the previous installation location. Close the app before choosing a new location: the installer installs the new version first, then removes the program at its old location, keeping your settings and wardrobe.
+
+<details>
+<summary>See the Windows installation folder selection screen</summary>
+
+![Choose the installation folder, screenshot captured under Wine](docs/windows-folder.png)
+
+</details>
+
+The installers are unsigned, so your operating system may warn that the publisher cannot be verified. Use Windows PowerShell's `Get-FileHash` or Linux's `sha256sum` to compare the installer hash against [SHA256SUMS.txt](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/SHA256SUMS.txt) on the release page.
+
+#### First launch
+
+The current app interface is in Chinese. The original menu labels below will help you find your way around.
+
+1. **Try the demo first**: Open Settings in the upper-right corner and choose **六路场景演练** (six-scene demo). Switch between views and customize individual cards.
+2. **Monitor real sessions**: Exit the demo and return to **实时监考** (live monitoring). Start Codex on your computer and send it a task. ASUKA MAGI reads status from local records, so updates may take a moment to appear.
+3. **See what happened this round**: Open the corresponding card to inspect its activity. To change its outfit, click the clothing icon in the upper-right corner of the card.
+
+Keyboard shortcuts: `Ctrl` + `+` / `-` to zoom, `Ctrl+0` to reset zoom, `F11` for fullscreen, `Ctrl+R` to refresh and `Ctrl+W` to close. Use the arrow keys to navigate view and wardrobe options.
+
+#### Local data
+
+The app reads local Codex records under `CODEX_HOME`, defaulting to `.codex` in your home directory if that variable is not set. Sending messages on your behalf and telemetry are disabled in the desktop edition. Remote sessions or sessions on other machines do not appear unless their corresponding records are available locally. Session titles and logs may contain sensitive information, so check screenshots before sharing them. Release installers contain no personal session records or login information.
+
+Window preferences, wardrobe choices and settings are stored locally. Uninstall through Installed apps on Windows or run `sudo apt remove asuka-magi` on Linux. Uninstalling preserves your user settings. Configuration directories: `~/.config/asuka-magi` on Linux and `%APPDATA%/asuka-magi` on Windows.
+
+### Build from source
+
+<details>
+<summary>Build dependencies, commands and directory layout</summary>
+
+On Ubuntu x64, install Node.js 24, npm, Bash, curl, unzip, dpkg-dev, xz-utils and NSIS 3.09 or later:
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run dist
+```
+
+The build script downloads both x64 Electron 45.8.2 runtimes and verifies their SHA-256 hashes. Installers are written to `dist/`. Set `ELECTRON_MIRROR` to use a mirror directory for the same Electron version.
+
+For development, run `MAGI_DEMO=1 npm start` to launch a local demo environment without real session records on port 14749. Browser tests also require Playwright and Google Chrome. Run `node qa/bay.cjs`, `node qa/ui.cjs`, `node qa/scenes.cjs`, `node qa/state.cjs`, `node qa/lights.cjs` and `node qa/commander.cjs`. The repository owner can also manually run the **Verify Windows release** workflow in Actions to verify the v1.0.2 installer checksum, default installation, custom-folder migration, in-place upgrade, simulated-session launch and uninstallation.
+
+- [`desktop/`](desktop/): Electron desktop window and local service.
+- [`core/`](core/): Session reading, activity parsing and UI. Characters and scenes live in [`core/public/asuka/`](core/public/asuka/).
+- [`assets/`](assets/) and [`scripts/`](scripts/): App icons, build and packaging scripts.
+
+</details>
+
+### Credits and artwork
+
+This is an unofficial fan project. It is not affiliated with the rights holders of Neon Genesis Evangelion, OpenAI or the upstream project. The session-monitoring core is adapted from [Agent Standup 1.56.0](https://github.com/Atoll92/agent-standup) by Arthur / Double Geste. Its MIT license is available in [`core/LICENSE`](core/LICENSE). Character and artwork rights are not granted by that software license. See [`NOTICE.md`](NOTICE.md) for details.
+
+Try it out and share feedback in [Issues](https://github.com/hejamespp/asuka-magi/issues). If you like it, give Asuka a Star! ⭐
