@@ -1,8 +1,8 @@
 <div align="center">
   <img src="assets/magi.png" alt="ASUKA MAGI app icon" width="100">
   <h1>ASUKA MAGI</h1>
-  <p><strong>让香香帮你看会话。</strong></p>
-  <p>基于 Agent Standup 的本地 Codex 桌面监视器</p>
+  <p><strong>给 Agent Standup 换上明日香。</strong></p>
+  <p>明日香主题改造 · Codex 本地会话监视 · 桌面版</p>
   <p><a href="https://github.com/hejamespp/asuka-magi/releases/latest"><strong>下载 Windows / Linux 版</strong></a> · <a href="#english">English</a></p>
 </div>
 
@@ -10,13 +10,17 @@
   <img src="docs/monitor.png" alt="ASUKA MAGI 监考室：多张明日香卡片展示模拟 Codex 会话及状态" width="100%">
 </p>
 
-同时开了好几个 Codex 会话，总要来回切窗口看看谁跑完了、谁在等确认？在 ASUKA MAGI 的「监考室」里，**每个会话都有一位明日香**。一眼看状态，点进卡片再看这轮做了什么、有哪些子代理在工作。它负责看会话，不替你操控 Codex。
+我很喜欢 [Agent Standup](https://github.com/Atoll92/agent-standup)，用它同时看多个 Codex 会话真的很方便。只是原来的视觉风格不太合我的审美，于是想给这个好用的工具换一套明日香主题的皮肤。
 
-## 能做什么
+**ASUKA MAGI 是 Agent Standup 的非官方明日香主题改造版。** 保留原有的会话监视核心，重新设计角色、服装、配饰、场景和控制台界面，并打包成专注于 Codex 的桌面应用。不重新造轮子，把改造的重点放在让每个工作中的会话都有一位香香。
 
-- **多会话一屏看**：筛选运行中、待确认、已回复等状态。除了监考室，还可以切到通话、关系图和会话列表。
-- **每位明日香单独换装**：点卡片上的衣服图标，搭配造型、配饰和背景。表情和动作随近期活动及等待时间变化。
-- **没有运行 Codex 也能先试**：在设置里进入「六路场景演练」，用模拟数据切换六个场景。页面截图都是演练数据。
+## 给 Standup 换了什么
+
+- **明日香主题的监考室**：每张卡片是一位明日香，代表一个 Codex 会话。角色会根据近期活动和等待时间改变表情与动作。
+- **每位香香都能单独换装**：点卡片上的衣服图标，自由搭配服装、配饰和六种背景场景。
+- **随时试试不同造型**：在设置中打开「六路场景演练」，不用运行 Codex，也能体验不同场景。页面截图都是演练数据。
+
+保留 Agent Standup 的实用能力：多会话状态筛选、近期活动与子代理查看、通话、关系图以及会话列表。桌面版负责查看本机记录，不替你操控 Codex。
 
 <details>
 <summary>看看装备库</summary>
@@ -85,6 +89,8 @@ npm run dist
 
 ## English
 
-**One Asuka per Codex session.** ASUKA MAGI is a fan-made desktop monitor built on [Agent Standup](https://github.com/Atoll92/agent-standup). See which local Codex sessions are running, waiting for approval, or have replied. Open a card for recent activity, and give each Asuka a different outfit, accessory set, and background.
+**A fan-made Asuka makeover for Agent Standup.** I love how useful [Agent Standup](https://github.com/Atoll92/agent-standup) is for monitoring multiple sessions, but the default look was not quite my style. ASUKA MAGI keeps its session-monitoring core and reimagines the visual experience for a Codex-focused desktop edition.
+
+One Asuka per Codex session: each reacts to session activity, and you can customize her outfits, accessories and backdrops. The original monitoring capabilities remain at the heart of it.
 
 [Download from GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest): Windows x64 (`.exe`) or Debian/Ubuntu amd64 (`.deb`). Node.js is not required to run the packaged app. The installers are unsigned; compare their SHA-256 hashes with `SHA256SUMS.txt` on the release page. Open **Settings → 六路场景演练** to try it with simulated sessions. The current interface is in Chinese. Upstream attribution and artwork terms are in [`NOTICE.md`](NOTICE.md).
