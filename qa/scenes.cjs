@@ -150,7 +150,7 @@ async function test(page) {
 }
 
 (async()=>{
-  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--disable-background-networking','--disable-extensions']});
+  const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--disable-background-networking','--disable-extensions']});
   try {
     const page=await browser.newPage({viewport:{width:1152,height:846},locale:'zh-CN',serviceWorkers:'block',reducedMotion:'reduce'});
     await test(page);

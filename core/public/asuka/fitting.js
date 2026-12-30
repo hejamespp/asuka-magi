@@ -2,26 +2,29 @@
    one state owner. The thumbnails reuse the exact symbols worn by the pilot. */
 (() => {
   'use strict';
+  const t=key=>window.MagiI18n.t(key);
   window.magiFitting = function magiFitting(dialog) {
     if (!dialog || dialog.classList.contains('magi-bay')) return;
     dialog.classList.add('magi-bay');
     const find = selector => dialog.querySelector(selector);
     const heading = find('.ak-hdr h2');
-    heading.textContent = '明日香装备库';
+    heading.textContent = t('avatar.wardrobe');
     heading.id = 'bay-title';
     dialog.setAttribute('aria-labelledby', 'bay-title ak-edit-name');
     heading.insertAdjacentHTML('beforebegin',
       '<span class="bay-unit" aria-hidden="true"><i>UNIT</i>02</span>');
-    find('.ak-close').title = '关闭并放弃本次修改 (Esc)';
+    find('.ak-close').title = t('avatar.discardClose');
     const fit = find('#ak-fit');
     const frame = document.createElement('div');
     frame.className = 'bay-frame';
     fit.before(frame);
     frame.append(fit);
     frame.insertAdjacentHTML('afterbegin',
-      '<div class="bay-monitor"><span>PILOT CAM</span><i></i><b></b></div>');
+      '<div class="bay-monitor"><span></span><i></i><b></b></div>');
     frame.append(find('.ev-quote'));
+    const monitorLabel = find('.bay-monitor span');
     const readout = find('.bay-monitor b');
+    monitorLabel.textContent=t('controls.pilotCam');
     const unknown = () => '<path d="M7 3h10l4 4v10l-4 4H7l-4-4V7zM7 17 17 7" stroke="currentColor" stroke-width="1.8" fill="none"/>';
     const uniform = '<path d="m2 6 6-3q4 4 8 0l6 3 1 6-4 1-2-2v10H7V11l-2 2-4-1Z" fill="#e3eaeb" stroke="#809ea7"/><path d="M5 4h3l4 6 4-6h3l-7 9Z" fill="#214a6b"/><path d="M8 12h8v3l-3-1v6h-2v-6l-3 1Z" fill="#d5353e"/>';
     const labels = {scenes:'LOCATION', hats:'HEAD', outfits:'SUIT', acc:'GEAR', props:'DESK', actions:'MOTION'};
@@ -93,10 +96,22 @@
       const rig = fit.querySelector('.ak-rig');
       if (rig) {
         const action = rig.classList.contains('ak-type') && rig.dataset.mood === 'normal' ? 'work' : rig.dataset.mood;
-        const value = window.AsukaArt.faces[action] || '待机';
+        const value = window.AsukaArt.faces[action] || t('avatar.face.normal');
         if (readout.textContent !== value) readout.textContent = value;
       }
     }
+    window.addEventListener('magi-localechange',()=>queueMicrotask(()=>{
+      // The wardrobe's owner updates its captions on the same event. Read
+      // their final localized text, rather than replacing their child nodes.
+      heading.textContent=t('avatar.wardrobe');
+      find('.ak-close').title=t('avatar.discardClose');
+      monitorLabel.textContent=t('controls.pilotCam');
+      for(const {grid} of sets) {
+        const title=grid.previousElementSibling.firstChild?.textContent;
+        if(title)grid.setAttribute('aria-label',title);
+      }
+      reflect();
+    }));
     const observer = new MutationObserver(reflect);
     observer.observe(dialog, {attributes:true,subtree:true,attributeFilter:['open','aria-pressed','data-mood']});
     observer.observe(fit, {attributes:true,subtree:true,childList:true,attributeFilter:['class','data-mood']});

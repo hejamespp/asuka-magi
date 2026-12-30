@@ -5,6 +5,10 @@ const {randomBytes} = require('node:crypto');
 const path = require('node:path');
 const fs = require('node:fs');
 const profile = require('./environment.cjs');
+const { nativeText } = require('./native-l10n.cjs');
+// This reads the same persisted language as the renderer. Startup errors can
+// therefore be localized even if the monitor cannot serve its web interface.
+const message = key => nativeText(key, app.getPath('userData'), app);
 const name = 'ASUKA MAGI';
 app.setName(name);
 app.setAppUserModelId('io.github.hejamespp.asukamagi');
@@ -33,7 +37,7 @@ else {
 function fatal(err){
   if(ending)return;
   ending=true;
-  dialog.showErrorBox(name,'本地监视器未能启动。\n'+String(err.message||err));
+  dialog.showErrorBox(name, message('startupFailed') + '\n' + String(err?.message || err || ''));
   app.exit(1);
 }
 async function launch(){
@@ -47,7 +51,7 @@ async function launch(){
   const port=await new Promise((ok,fail)=>{
     worker.once('message',m=>m.port ? ok(m.port) : fail(new Error(m.error)));
     worker.once('error',fail);
-    worker.once('exit',()=>{if(!ending)fatal(new Error('监视进程已退出，请重新打开应用。'))});
+    worker.once('exit',()=>{if(!ending)fatal(new Error(message('monitorExited')))});
   });
   // A stable renderer origin keeps each operator's outfit across random loopback ports.
   protocol.handle('magi',async req=>{
@@ -61,7 +65,7 @@ async function launch(){
         method:req.method,headers,body:req.body?await req.arrayBuffer():undefined,redirect:'error',signal:req.signal
       });
       return response;
-    }catch{return new Response('Local monitor unavailable',{status:503})}
+    }catch{return new Response(message('monitorUnavailable'),{status:503,headers:{'content-type':'text/plain; charset=utf-8'}})}
   });
   const ses=session.defaultSession;
   ses.setPermissionRequestHandler((wc,p,done)=>done(p==='notifications' && local(wc.getURL())));

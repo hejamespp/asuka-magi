@@ -34,8 +34,10 @@ Type=Application
 Name=ASUKA MAGI
 GenericName=Codex session monitor
 GenericName[zh_CN]=Codex 会话监视器
+GenericName[ja]=Codex セッションモニター
 Comment=Monitor local Codex tasks and open their live views
 Comment[zh_CN]=查看本机 Codex 会话、任务和实时进度
+Comment[ja]=ローカルの Codex セッション、タスク、進捗状況をリアルタイムで確認
 Exec=/opt/asuka-magi/asuka-magi
 Icon=asuka-magi
 Terminal=false
@@ -43,6 +45,8 @@ StartupNotify=true
 StartupWMClass=asuka-magi
 Categories=Development;
 Keywords=Codex;Asuka;MAGI;Monitor;明日香;监考;会话;
+Keywords[zh_CN]=Codex;Asuka;MAGI;明日香;监考;会话;
+Keywords[ja]=Codex;Asuka;MAGI;アスカ;セッション;モニター;監視;
 DESKTOP
   if command -v desktop-file-validate >/dev/null; then
     desktop-file-validate "$root/usr/share/applications/asuka-magi.desktop"

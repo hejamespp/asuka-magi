@@ -1,5 +1,6 @@
 (() => {
   const byId=id=>document.getElementById(id);
+  const t=(key)=>window.MagiI18n.t(key);
   const watch=document.querySelector('#m-watch time');
   function tick(){
     if(!document.hidden)watch.textContent=new Date().toTimeString().slice(0,8);
@@ -10,7 +11,8 @@
   gear.onclick=()=>{byId('menu').classList.remove('on');window.AsukaStudio.equip()};
   const wardrobeAction=byId('charPick');
   wardrobeAction.onclick=gear.onclick;
-  wardrobeAction.replaceChildren(Object.assign(document.createElement('span'),{textContent:'明日香装备库'}),byId('charNow'));
+  const wardrobeLabel=document.createElement('span');
+  wardrobeAction.replaceChildren(wardrobeLabel,byId('charNow'));
   const nav=[...document.querySelectorAll('#viewSeg button')];
   nav.forEach((b,i)=>{
     b.addEventListener('keydown',e=>{
@@ -22,8 +24,32 @@
       }
     });
   });
-  for (const [id,label] of Object.entries({bLog:'活动日志',bMenu:'设置',bMute:'声音',bPlay:'播放或暂停', 'm-gear':'明日香装备库'}))byId(id).setAttribute('aria-label',label);
-  byId('ak-wall').querySelector('h2')?.setAttribute('aria-label','监考室');
+  function describe(el,key) {
+    if (!el) return;
+    const label=t(key);
+    el.title=label;
+    el.setAttribute('aria-label',label);
+  }
+  function localize() {
+    wardrobeLabel.textContent=t('avatar.wardrobe');
+    describe(wardrobeAction,'avatar.wardrobe');
+    describe(gear,'controls.openWardrobe');
+    gear.querySelector('strong').textContent=t('controls.gear');
+    for (const b of nav) {
+      const key='controls.nav.'+b.dataset.v;
+      // English technical sublabels recall the NERV operations-console design;
+      // the visible context label and accessible name use the selected language.
+      b.querySelector('strong').textContent=t(key);
+      describe(b,key);
+    }
+    byId('m-rail').setAttribute('aria-label',t('controls.navigation'));
+    byId('m-watch').querySelector('b').textContent=t('controls.local');
+    byId('m-watch').title=t('controls.localTime');
+    byId('m-exercise').querySelector('span').textContent=t('controls.exercise');
+    for (const [id,key] of Object.entries({bLog:'activityLog',bMenu:'settings',bMute:'sound',bPlay:'playPause'}))describe(byId(id),'controls.'+key);
+  }
+  localize();
+  window.addEventListener('magi-localechange',()=>queueMicrotask(localize));
   const mark=document.createElement('div');
   mark.className='m-about';
   mark.innerHTML='<span>ASUKA MAGI</span> &nbsp; / &nbsp; VER. 1.0.2';

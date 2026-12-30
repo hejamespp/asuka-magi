@@ -3,7 +3,7 @@
   'use strict';
   const art = window.AsukaArt ||= {};
 
-  const none = {id:'none',label:'无',svg:()=>''};
+  const none = {id:'none',get label(){return window.MagiI18n.t('avatar.item.none')},svg:()=>''};
   const path = (d,fill='none',stroke='none',width=4)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
   const oval = (x,y,rx,ry,fill,stroke='none',width=4)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
   const g = (tf,body)=>`<g transform="${tf}">${body}</g>`;
@@ -12,7 +12,7 @@
   const star = (x,y,sz,angle=0,fill='#ffdb65',edge='#9e5127')=>g(`translate(${x} ${y}) rotate(${angle}) scale(${sz/38})`,
     path('M-4 -34Q0 -42 4 -34L12 -14L34 -12Q42 -11 36 -5L19 10L24 31Q26 40 18 35L0 23L-18 35Q-26 40 -24 31L-19 10L-36 -5Q-42 -11 -34 -12L-12 -14Z',fill,edge,5)+path('M-4 -22L-9 -9L-25 -7L-9 -3L-4 -5Z','#ffffda')+path('M-18 30L0 14L19 29L14 7L30 -7L0 4Z','#a74d332d'));
   function piece(id,label,draw){
-    return {id,label,svg(uid){
+    return {id,get label(){return window.MagiI18n.t(label)},svg(uid){
       let defs='',index=0;
       const tone=(...colors)=>{
         const ref=uid+'_hat_'+id+'_'+index++;
@@ -33,7 +33,7 @@
     Array.from({length:5},(_,i)=>g(`rotate(${i*72})`,path('M0 0C-19 -12 -20 -29 -9 -36Q-7 -38 0 -32Q6 -38 9 -36C21 -29 18 -11 0 0Z',color,outline,3.2)+path('M0 -4L-5 -23L0 -19L5 -23Z','#fff6df'))).join('')+
     oval(0,0,10,10,'#ffcb54',outline,3)+shine(-2,-3,4,3));
   const hats=art.hats=[none];
-  hats.push(piece('berry','草莓贝雷帽',tone=>{
+  hats.push(piece('berry','avatar.item.hat.berry',tone=>{
     const ink='#701f3c';
     return g('rotate(-9 500 162)',
       path('M330 188Q438 105 660 144L662 209Q522 159 342 224Z','#7d231d54')+
@@ -50,7 +50,7 @@
       path('M376 196Q513 153 639 194','none','#ffa2a0',2.8));
   }));
 
-  hats.push(piece('cat','黑猫绒帽',tone=>{
+  hats.push(piece('cat','avatar.item.hat.cat',tone=>{
     const ink='#28243d',wool=tone('#696379','#403953','#302941');
     return brimShadow+both(()=>
       path('M338 161Q331 98 344 44Q348 27 366 37L442 99Z',wool,ink,5)+
@@ -64,7 +64,7 @@
       Array.from({length:24},(_,i)=>{const x=316+i*16,y=161+(x-500)**2/1200;return path('M'+x+' '+y+'l'+(x-500)/55+' 26','none','#30263b96',4)}).join('')+
       bow(633,184,.78,17);
   }));
-  hats.push(piece('sail','水手帽',tone=>{
+  hats.push(piece('sail','avatar.item.hat.sail',tone=>{
     const ink='#303759';
     return brimShadow+path('M332 180Q255 125 326 88Q408 45 542 54Q690 59 704 117Q710 143 663 179Z',tone('#fffef1','#fffbfa','#c3cfde'),ink,5)+
       path('M301 124Q329 154 440 114Q553 75 676 95Q635 76 580 77Q666 71 697 107Q716 141 649 176L343 180Q301 148 301 124','#829dbe64')+
@@ -74,7 +74,7 @@
       g('translate(500 153)',oval(0,0,37,37,'#ffcf67',ink,5)+oval(0,0,29,29,'#344164','#ffe7ad',2.5)+
         oval(0,-14,5.5,5.5,'none','#ffdf89',4)+path('M0 -8V19M-11 -4H11M-18 5Q-5 30 18 5M-11 8L-19 5L-20 14M11 8L19 5L20 14','none','#ffdf89',4.5)+shine(-21,-24,7,2.8,-35));
   }));
-  hats.push(piece('magic','星月巫师帽',tone=>{
+  hats.push(piece('magic','avatar.item.hat.magic',tone=>{
     const ink='#302246';
     return g('rotate(5 500 170)',
       path('M219 184Q493 34 781 184Q812 212 729 237Q511 123 269 243Q184 210 219 184Z',tone('#876bb3','#4b3d78','#302748'),ink,6)+
@@ -88,7 +88,7 @@
       path('M645 74Q677 94 663 128','none','#764036',3)+star(663,126,22,13)+
       shine(267,174,28,5,-16));
   }));
-  hats.push(piece('chef','糕点师帽',tone=>{
+  hats.push(piece('chef','avatar.item.hat.chef',tone=>{
     const ink='#724a58';
     return g('rotate(7 500 150)',
       path('M370 180Q278 166 314 98Q330 67 385 78Q404 24 477 29Q521 13 571 50Q655 31 679 81Q713 146 628 173Z',tone('#fffffb','#fffae8','#eed5d1'),ink,5)+
@@ -99,7 +99,7 @@
       path('M371 203Q489 164 632 194','none','#d33c53',3)+
       g('translate(489 164)',path('M-16 4Q-18 -21 4 -32M16 3Q16 -16 4 -32Q30 -36 30 -18Q12 -12 4 -32','none','#417257',5)+oval(-16,7,12,13,'#ef4255','#862438')+oval(16,5,11,13,'#ea3b4c','#862438')+shine(-18,1,4,3)+shine(13,-1,4,3)));
   }));
-  hats.push(piece('duck','小黄鸭帽',tone=>{
+  hats.push(piece('duck','avatar.item.hat.duck',tone=>{
     const ink='#853c27';
     return brimShadow+
       path('M306 208C314 28 667 10 694 209Q496 168 306 208Z',tone('#ffec74','#ffd34c','#f2a32c'),ink,5)+
@@ -111,7 +111,7 @@
       both(()=>oval(490,163,3,4,ink))+
       path('M356 188Q400 173 440 174','none','#ffda80',5);
   }));
-  hats.push(piece('grad','学士帽',tone=>{
+  hats.push(piece('grad','avatar.item.hat.grad',tone=>{
     const ink='#28253c';
     return g('rotate(-7 500 130)',
       path('M327 118L338 211Q514 137 676 202L678 119Z',tone('#161e3c','#484268'),ink,6)+
@@ -124,7 +124,7 @@
       g('translate(-37 -40)',path('M307 214Q289 224 289 277Q307 286 329 278Q327 241 316 214Z',tone('#ffd765','#e78923'),'#85452c',4)+
       path('M307 229L301 271M313 232L318 273','none','#fff494',3)+oval(309,215,11,10,'#ffcb53','#874536',4)));
   }));
-  hats.push(piece('bun','棉花兔帽',tone=>{
+  hats.push(piece('bun','avatar.item.hat.bun',tone=>{
     const ink='#905471',fluff=tone('#fff1f6','#f8c6df','#e090be');
     return brimShadow+both(i=>g(i?'rotate(8 387 107)':'',
       path('M362 141C272 73 336 -55 443 95Z',fluff,ink,5)+
@@ -136,7 +136,7 @@
       path('M485 126Q496 134 500 123Q509 134 515 126','none','#843353',3)+
       petal(360,174,30,5,'#ff899d');
   }));
-  hats.push(piece('pilot','飞行帽',tone=>{
+  hats.push(piece('pilot','avatar.item.hat.pilot',tone=>{
     const ink='#512d31', leather=tone('#d08d5c','#91503d','#733b38'),lens=tone('#3e698b','#68cde2','#d3faf7');
     return path('M287 284Q291 176 329 133Q500 -10 671 133Q707 174 713 284Q694 317 650 217Q499 123 350 217Q303 315 287 284Z',leather,ink,5)+
       path('M460 126L473 66Q490 59 527 66L540 126Z','#c67c52',ink,4)+
@@ -147,7 +147,7 @@
         path('M-45 6Q-46 -20 -21 -32L-4 -35L-34 18ZM-20 19L9 -36L18 -32L-12 24Z','#dffcf4aa')+
         path('M-37 -39Q-61 -25 -60 3','none','#fff9a7',4)+shine(23,-21,10,4,33)));
   }));
-  hats.push(piece('frog','青蛙渔夫帽',tone=>{
+  hats.push(piece('frog','avatar.item.hat.frog',tone=>{
     const ink='#245247',rim=tone('#92dc85','#57b988','#308070');
     return path('M346 175L369 74Q484 37 631 74L654 175Z',tone('#c0e880','#78ce75','#45a774'),ink,5)+
       path('M360 132Q493 99 641 132L650 153Q499 119 350 153Z','#e9f99c',ink,4)+
@@ -157,7 +157,7 @@
       path('M463 97Q491 113 513 103Q535 98 538 94','none',ink,5)+
       petal(611,175,25,8,'#fffdf4','#936c25');
   }));
-  hats.push(piece('regal','红宝石王冠',tone=>{
+  hats.push(piece('regal','avatar.item.hat.regal',tone=>{
     const gold=tone('#ffe289','#fff69b','#fec949','#eb8a29'),ink='#873b2d';
     const jewel=(x,y,s)=>g('translate('+x+' '+y+')scale('+s+')',
       path('M0 -33L22 -2L0 32L-22 -2Z','#d22959','#962433',4)+path('M0 -29L-4 -6L-18 -3Z','#fff4ec')+
@@ -170,7 +170,7 @@
       oval(500,43,18,18,gold,ink,4)+shine(494,37,7,4)+jewel(500,119,1)+
       both(()=>oval(462,148,7,7,'#fff7ca','#b57b30',2.5)));
   }));
-  hats.push(piece('fox','夏祭狐面',tone=>{
+  hats.push(piece('fox','avatar.item.hat.fox',tone=>{
     const ink='#732833',red='#d73338',white=tone('#fffff9','#fff4de','#edc6b2');
     return g('translate(608 148) rotate(18) scale(.845)',
       path('M-98 1Q-122 -72 -94 -121L-32 -72Q0 -82 33 -72L96 -121Q117 -70 96 -3Q109 51 63 75L15 105Q0 112 -15 105L-63 75Q-104 52 -98 1Z',white,ink,5)+
@@ -183,7 +183,7 @@
       oval(169,5,10,10,'#ffd153',ink,3)+petal(94,5,28,-7,'#ff829d'));
   }));
   const acc=art.acc=[none];
-  acc.push(piece('round','玳瑁圆镜',()=>{
+  acc.push(piece('round','avatar.item.acc.round',()=>{
     const ink='#51223b';
     return path('M334 365L366 369M634 369L666 365M482 380Q500 363 518 380','none',ink,9)+
       both(()=>oval(427,385,60,54,'#a0fff514',ink,7.5)+
@@ -191,17 +191,17 @@
         path('M381 358Q398 336 421 339L372 387Z','#fff6ec71')+shine(375,365,7,3,-58)+
         oval(360,368,5,5,'#ffdc88',ink,2));
   }));
-  acc.push(piece('stars','流星发卡',tone=>
+  acc.push(piece('stars','avatar.item.acc.stars',tone=>
     path('M320 291L384 248M334 313L387 278','none','#943a30',13)+
     path('M320 291L384 248M334 313L387 278','none','#fff4b8',6)+
     star(323,278,34,-23,tone('#fff691','#f5ab2a'))+
     star(365,304,19,8,'#fff3bc')+shine(312,269,5,3)));
-  acc.push(piece('blossom','樱花流苏',tone=>
+  acc.push(piece('blossom','avatar.item.acc.blossom',tone=>
     path('M686 263Q724 285 751 241Q722 232 686 263M688 265Q713 259 730 290Q706 298 688 265Z',tone('#bada7f','#56a881'),'#36544b',4)+
     path('M698 283Q710 318 701 353M718 286L723 325','none','#ffba44',6)+
     oval(702,351,8,8,'#fff1db','#9b4536',3)+oval(723,325,6,7,'#ffe985','#9b4536',3)+
     petal(701,278,31,-6,'#fff6da')+petal(669,263,39,-16)+petal(659,302,22,3,'#ea7590')));
-  acc.push(piece('headset','星光耳机',tone=>{
+  acc.push(piece('headset','avatar.item.acc.headset',tone=>{
     const ink='#2c2640',trim=tone('#839abc','#40374e','#282034');
     return both(()=>
       path('M320 219Q249 288 294 405L317 380Q282 298 327 232Q331 217 320 219Z',trim,ink,5)+
@@ -210,20 +210,20 @@
         oval(318,406,37,67,trim,ink,6)+oval(312,405,31,57,'#72f2ed',ink,4)+
         oval(310,405,26,48,trim,ink,3)+star(309,405,19,8,'#83e2ec','#392946')+shine(306,367,9,3,-60)));
   }));
-  acc.push(piece('mic','黑金耳麦',tone=>
+  acc.push(piece('mic','avatar.item.acc.mic',tone=>
     path('M667 382Q694 498 560 474','none','#2a1e30',11)+
     path('M679 417Q670 478 589 475','none','#ffd582',3)+
     oval(664,398,23,37,tone('#756076','#332846'),'#2a1e30',5)+
     oval(664,398,15,23,'#eca950','#2a1e30',5)+
     oval(664,398,6,13,'#432739')+g('rotate(8 572 475)',oval(569,475,27,14,'#473950','#291f34',5)+shine(563,470,10,3,-5)+oval(585,475,3,4,'#ff6b64'))));
-  acc.push(piece('bow','薄荷蝴蝶结',tone=>{
+  acc.push(piece('bow','avatar.item.acc.bow',tone=>{
     const ink='#1c5360';
     return g('translate(315 284) rotate(-25)',
       path('M-9 7L-56 54L-32 52L-23 74L5 16L42 72L51 53L72 53L10 6Z',tone('#3e9c9f','#67ddd1'),ink,4))+
       bow(315,284,1.16,-25,'#7ee8da','#459aa4',ink)+
       oval(315,284,10,10,'#ffeda5',ink,3)+shine(312,280,4,2);
   }));
-  acc.push(piece('heart','爱心小贴纸',tone=>{
+  acc.push(piece('heart','avatar.item.acc.heart',tone=>{
     const ink='#94284a',light=tone('#ff9c99','#eb345a');
     return g('translate(592 431) rotate(-16)',path('M0 -8C-12 -30 -46 -3 0 21C45 -3 15 -30 0 -8Z',light,ink,3.5)+shine(-8,-6,5,3))+
       star(615,421,9,-9,'#fff29a','#bf642c')+star(568,444,7,26,'#fff29a','#bf642c');

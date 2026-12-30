@@ -211,3 +211,18 @@ header #bMute:before,header #bPlay:before{display:block;content:"";width:19px;he
 #ak-wall #m-sim[hidden],#ak-wall #m-exit[hidden]{display:none}
 #ak-wall #m-sim:hover,#ak-wall #m-exit:hover{filter:brightness(1.25)}
 @container wall (max-width:560px){#ak-wall .ak-search{flex-basis:120px}}
+
+/* The English and Japanese labels can be wider than the original two hanzi.
+   Keep the five controls reachable without making the NERV rail wider. */
+html:is(:lang(en),:lang(ja)) #m-rail button strong {font-size:12px;letter-spacing:0;max-width:100%;line-height:1.1;text-align:center}
+html:lang(ja) #m-rail button strong {overflow-wrap:anywhere}
+html:lang(zh) #ak-empty::after {content:"MAGI   /   待机"}
+html:lang(ja) #ak-empty::after {content:"MAGI   /   待機中"}
+@media(max-width:600px){
+  html:is(:lang(en),:lang(ja)) #m-rail button svg {flex:none}
+  html:is(:lang(en),:lang(ja)) #m-rail button strong {font-size:11px}
+  html:is(:lang(en),:lang(ja)) #m-rail #m-gear {flex:0 0 19%;max-width:none}
+}
+@media(max-width:480px){
+  html:is(:lang(en),:lang(ja)) #m-rail button svg {display:none}
+}

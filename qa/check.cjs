@@ -97,6 +97,8 @@ async function smoke(dir) {
 async function check() {
   syntax();
   require('./signal-test.cjs');
+  require('./i18n-unit.cjs');
+  require('./native-l10n.cjs');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'asuka-magi-test-'));
   try { await smoke(dir); }
   finally { fs.rmSync(dir, {recursive:true,force:true,maxRetries:3}); }

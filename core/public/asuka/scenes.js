@@ -4,12 +4,12 @@
  'use strict';
  const A=window.AsukaArt;
  const scenes=[
-  ['nerv','NERV 总部','雷达发现不明物体……谁把小鸡带进来的？','#6ef2cd','#44475f','#242a42'],
-  ['front','第三新东京市','全员注意！优先抢救甜甜圈！','#ffbe61','#737089','#3a374d'],
-  ['school','放学后的教室','今天的作业？已经交给昨天的我了。','#ffb2c7','#ffe0a6','#e69660'],
-  ['plug','二号机驾驶舱','同步率 400%，小黄鸭占了 399%。','#ff8171','#f15a43','#991e38'],
-  ['ramen','深夜拉面摊','再来一碗！这次只加面，不加班。','#ffab61','#f4ad63','#a64a3e'],
-  ['beach','红海假日','休假申请通过了。企鹅批的。','#66e6f3','#fdd590','#e98e5d']
+  ['nerv','avatar.scene.nerv','avatar.joke.nerv','#6ef2cd','#44475f','#242a42'],
+  ['front','avatar.scene.front','avatar.joke.front','#ffbe61','#737089','#3a374d'],
+  ['school','avatar.scene.school','avatar.joke.school','#ffb2c7','#ffe0a6','#e69660'],
+  ['plug','avatar.scene.plug','avatar.joke.plug','#ff8171','#f15a43','#991e38'],
+  ['ramen','avatar.scene.ramen','avatar.joke.ramen','#ffab61','#f4ad63','#a64a3e'],
+  ['beach','avatar.scene.beach','avatar.joke.beach','#66e6f3','#fdd590','#e98e5d']
  ];
  const artUrl=id=>window.AKfiles?.['scene-'+id]||'/asuka/art/scene-'+id+'.webp';
  const outline='#302439';
@@ -83,6 +83,6 @@
  };
  A.effects=Object.entries(fx).map(([id,d])=>`<g id="ak-fx-${id}" stroke-linecap="round">${d}</g>`).join('');
  A.scenes=scenes.map(([id,label,joke,color,top,base])=>({
-    id,label,joke,color,image:artUrl(id),svg:uid=>draw(id,color,top,base,uid)
+    id,get label(){return window.MagiI18n.t(label)},get joke(){return window.MagiI18n.t(joke)},color,image:artUrl(id),svg:uid=>draw(id,color,top,base,uid)
  }));
 })();

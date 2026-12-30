@@ -3,6 +3,8 @@
  'use strict';
  const A=window.AsukaArt, local=!!window.AKPreview, $=s=>document.querySelector(s);
  const {cats,labels,faces,glyph,hash}=A;
+ const t=(key,vars)=>window.MagiI18n.t('avatar.'+key,vars);
+ const locale=()=>window.MagiI18n.locale();
  const keyOf=(r,id='main')=>JSON.stringify([r?.proj||'',r?.id||'standby',String(id)]);
  const storeKey=local?'asuka.school.preview.1':'asuka.school.1';
  const asId=k=>hash('a'+k).toString(36)+'-'+hash('b'+k).toString(36);
@@ -62,19 +64,19 @@
   }
   return p;
  }
- const fNames={say:'正在回复',error:'上一步出错',search:'搜索资料',read:'阅读文件',test:'运行测试',write:'修改文件',run:'执行工具',draw:'绘制图像',plan:'整理计划',delegate:'协调子代理',ask:'发起提问',done:'已回复',stop:'已中止',start:'接到新任务'};
- const taskNames={debug:'排查问题',review:'检查结果',creative:'创作中',search:'查找资料',test:'验证结果',build:'编写实现',praise:'收到表扬',question:'分析问题',break:'暂停休息'};
+ const fNames=new Set(['say','error','search','read','test','write','run','draw','plan','delegate','ask','done','stop','start']);
+ const taskNames=new Set(['debug','review','creative','search','test','build','praise','question','break']);
  function intent(s){
   const t=String(s||'').slice(0,260);
-  return /报错|调试|修复|失败|debug|bug\b|error|fix\b/i.test(t)?'debug':
-   /绘画|画图|设计|绘制|插画|动画|换装|表情|头像|配饰|avatar|animat|illustrat/i.test(t)?'creative':
-   /审查|核查|检查|评审|review/i.test(t)?'review':
-   /调研|检索|搜索|查找|文献|找一下|research|search|look up/i.test(t)?'search':
-   /测试|验证|评测|test|eval/i.test(t)?'test':
-   /谢谢|厉害|太棒|感谢|好棒|赞|可爱|thank/i.test(t)?'praise':
-   /睡觉|休息|晚安|take a break/i.test(t)?'break':
-   /[?？]|怎么|为什么|什么|能不能|如何|why |how /i.test(t)?'question':
-   /搭建|实现|增加|编写|部署|代码|安装|build|create|implement|code/i.test(t)?'build':'';
+  return /バグ|デバッグ|修正|失敗|エラー|报错|调试|修复|失败|debug|bug\b|error|fix\b/i.test(t)?'debug':
+   /イラスト|デザイン|アニメ|描画|着せ替え|画像|绘画|画图|设计|绘制|插画|动画|换装|表情|头像|配饰|avatar|animat|illustrat/i.test(t)?'creative':
+   /レビュー|確認|審査|审查|核查|检查|评审|review/i.test(t)?'review':
+   /調査|検索|資料|文献|调研|检索|搜索|查找|文献|找一下|research|search|look up/i.test(t)?'search':
+   /テスト|検証|評価|测试|验证|评测|test|eval/i.test(t)?'test':
+   /ありがとう|すごい|可愛い|かわいい|谢谢|厉害|太棒|感谢|好棒|赞|可爱|thank/i.test(t)?'praise':
+   /おやすみ|休憩|睡觉|休息|晚安|take a break/i.test(t)?'break':
+   /[?？]|どう|なぜ|何|怎么|为什么|什么|能不能|如何|why |how /i.test(t)?'question':
+   /構築|実装|追加|デプロイ|コード|インストール|搭建|实现|增加|编写|部署|代码|安装|build|create|implement|code/i.test(t)?'build':'';
  }
  const tasks=new Map();
  function event(e){
@@ -91,13 +93,13 @@
   const speak=kind==='say'&&just&&!r.done&&!ask;
   const state=r.done?'done':ask?'blocked':r.state==='turn'?'turn':busy?'working':'idle';
   let mood='normal', caption='',typing=false;
-  if(state==='done'||state==='idle'){mood='nap';caption=state==='done'?'已收起':'暂时空闲'}
-  else if(ask){mood='tilt';caption='等你确认'}
-  else if((kind==='error'&&fresh)||r.gave||kind==='stop'&&fresh){mood='angry';caption=kind==='stop'?'已中止':'上一步出错'}
-  else if(speak){mood='talk';caption='正在回复'}
+  if(state==='done'||state==='idle'){mood='nap';caption=state==='done'?t('emotion.archived'):t('emotion.idle')}
+  else if(ask){mood='tilt';caption=t('emotion.confirm')}
+  else if((kind==='error'&&fresh)||r.gave||kind==='stop'&&fresh){mood='angry';caption=kind==='stop'?t('event.stop'):t('event.error')}
+  else if(speak){mood='talk';caption=t('event.say')}
   else if(state==='turn'){
    mood=task==='break'?'nap':task==='praise'?'tsun':age<45000?'happy':age<300000?'tsun':'nap';
-   caption=kind==='stop'?'已中止':age<45000?'刚刚完成':'等你继续';
+   caption=kind==='stop'?t('event.stop'):age<45000?t('emotion.complete'):t('emotion.continue');
   }else{
    typing=true;
    const moves={draw:'wink',plan:'tilt',read:'tilt',search:'tilt',ask:'tilt',delegate:'normal',write:'normal',run:'normal',test:'normal'};
@@ -105,7 +107,7 @@
    if(fresh&&moves[kind]&&(just||!task))mood=moves[kind];
    if(r.state==='waiting'){mood='tilt';typing=false}
    if(mood==='nap')typing=false;
-   caption=(r.state==='waiting'?'等待子代理':fresh&&fNames[kind]||taskNames[task]||'处理中');
+   caption=(r.state==='waiting'?t('emotion.wait'):fresh&&fNames.has(kind)&&t('event.'+kind)||taskNames.has(task)&&t('task.'+task)||t('emotion.processing'));
   }
   // A resting pose can also be a reaction to a task. Use activity for the lights.
   const lightsOut=!busy&&!ask&&!speak&&!(r.subActive>0)&&['idle','turn','done'].includes(state);
@@ -120,7 +122,7 @@
  const cards=new Map(),active=()=>local||document.body.classList.contains('ak-monitor');
  const enabled=()=>true;
  const same=(r,s)=>r&&s&&s.proj===r.proj&&s.id===r.id;
- const visibleTitle=r=>!r.title||/^[a-f0-9]{8}-[0-9a-f-]{27}$/i.test(r.title)?'未命名会话':r.title;
+ const visibleTitle=r=>!r.title||/^[a-f0-9]{8}-[0-9a-f-]{27}$/i.test(r.title)?t('unnamed'):r.title;
  const actionFor=(id,t)=>{
    const speaker=t.classList.contains('speaking');
    const status=t.classList, now=Date.now(),cur=latest.find(r=>same(r,S.cur))||S.rows?.find(r=>same(r,S.cur));
@@ -156,7 +158,7 @@
     cam.classList.toggle('ak-lid',!!prefs.customLaptop);
   }
  }
- function dressButton(title='换装与场景'){
+ function dressButton(title=t('dress')){
   const b=document.createElement('button');b.className='ak-dress';b.type='button';b.innerHTML=glyph('dress',17);b.title=title;b.setAttribute('aria-label',title);
   return b;
  }
@@ -166,16 +168,16 @@
  }
  function avatar(p,st,uid){
   const src=portrait(p);
-  if(src)return `<svg class="ak-commander" viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice" role="img" aria-label="碇司令"><image href="${src}" width="100" height="75"/></svg>`;
+  if(src)return `<svg class="ak-commander" viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${t('commander')}"><image href="${src}" width="100" height="75"/></svg>`;
   if(st||p.id==='user'||!enabled()||!S.cur||!S.agents[p.id]||!(/^(?:t|c|ak)/.test(uid))||/^cp\d+_/.test(uid))return '';
   const k=keyOf(S.cur,p.id);return A.render(profile(k).kit,k);
  }
  function mounted(tile,p){
   const svg=tile.querySelector('.ak-rig');if(!svg)return;
-  const k=keyOf(S.cur,p.id),b=dressButton(`给${p.name}换装或更换场景`);
+  const k=keyOf(S.cur,p.id),b=dressButton(t('dressPilot',{name:p.name}));
   b.onkeydown=e=>e.stopPropagation();
-  b.onclick=e=>{e.stopPropagation();edit(k,`${p.name} · ${p.role||'明日香'}`,()=>actionFor(p.id,tile))};
-  tile.append(b);watched.set(tile,{id:p.id,k,svg});attach(svg);
+  b.onclick=e=>{e.stopPropagation();edit(k,()=>`${p.name} · ${p.role||t('name')}`,()=>actionFor(p.id,tile))};
+  tile.append(b);watched.set(tile,{id:p.id,k,svg,b,name:p.name});attach(svg);
  }
  function results(ev){
   if(!ev||!S.cur||S.recomputing)return;
@@ -184,16 +186,16 @@
  }
 
 
- const states={all:'全部',working:'进行中',blocked:'待确认',turn:'已回复',idle:'空闲',done:'已处理'}, priority=['blocked','working','turn','idle','done'];
- const timeStr=ms=>ms<8000?'刚刚':ms<60000?`${Math.floor(ms/1000)} 秒前`:ms<3600000?`${Math.floor(ms/60000)} 分钟前`:`${Math.floor(ms/3600000)} 小时前`;
+ const stateKeys=['all','working','blocked','turn','idle','done'], priority=['blocked','working','turn','idle','done'];
+ const timeStr=ms=>ms<8000?t('time.now'):ms<60000?t('time.seconds',{n:Math.floor(ms/1000)}):ms<3600000?t('time.minutes',{n:Math.floor(ms/60000)}):t('time.hours',{n:Math.floor(ms/3600000)});
  const put=(el,v)=>{if(el.textContent!==v)el.textContent=v};
  const motion=(svg,x)=>A.apply(svg,x.mood,x.typing,x.speak,x.lightsOut);
- const signatureText=kit=>cats.map(c=>A.lookup(c,kit[c]).label).filter(v=>v!=='无').join(' · ');
+ const signatureText=kit=>cats.filter(c=>kit[c]!=='none').map(c=>A.lookup(c,kit[c]).label).join(' · ');
  function describeScene(c,kit){
    const s=A.lookup('scenes',kit.scenes);
    put(c.place.querySelector('span'),s.label);
    c.place.title=s.label+' · '+s.joke;
-   c.dress.title='换装与场景 · '+s.label+'\n明日香说「'+s.joke+'」';
+   c.dress.title=t('dress')+' · '+s.label+'\n'+t('asukaSays',{joke:s.joke});
    c.place.style.setProperty('--ev-place',s.color);
  }
  const choose=(k,kit)=>{
@@ -206,19 +208,19 @@
  };
  const wardrobe=()=>{
   const el=document.createElement('dialog');el.id='ak-wardrobe';el.setAttribute('aria-labelledby','ak-edit-name');
-  el.innerHTML=`<div class="ak-hdr"><div>${glyph('dress',20)}<h2>明日香的更衣室</h2><span id="ak-edit-name"></span></div><button aria-label="关闭" class="ak-close">${glyph('exit',20)}</button></div>
+  el.innerHTML=`<div class="ak-hdr"><div>${glyph('dress',20)}<h2>${t('wardrobe')}</h2><span id="ak-edit-name"></span></div><button aria-label="${t('close')}" class="ak-close">${glyph('exit',20)}</button></div>
    <div class="ak-columns"><div class="ak-left"><div id="ak-fit"></div>
-    <div class="ev-quote" role="status"><b>明日香</b><span></span></div><div class="ak-subheading">动作预览<span>保存后跟随任务</span></div>
+    <div class="ev-quote" role="status"><b>${t('name')}</b><span></span></div><div class="ak-subheading">${t('motion')}<span>${t('motionHint')}</span></div>
    <div class="ak-actions"></div></div>
    <div class="ak-options"></div></div>
-   <div class="ak-panel-bottom"><button class="ak-rand">${glyph('shuffle')}随机搭配</button><button class="ak-default">恢复初始</button><span id="ak-edit-tip" role="status"></span><button class="ak-confirm">保存搭配</button></div>`;
+   <div class="ak-panel-bottom"><button class="ak-rand">${glyph('shuffle')}${t('random')}</button><button class="ak-default">${t('reset')}</button><span id="ak-edit-tip" role="status"></span><button class="ak-confirm">${t('save')}</button></div>`;
   document.body.append(el);
   const btn=(l,key)=>{const b=document.createElement('button');b.textContent=l;b.dataset.val=key;return b};
-  for(const [key,val] of Object.entries({auto:'自动',...faces})){
+  for(const [key,val] of Object.entries({auto:t('face.auto'),...faces})){
     const b=btn(val,key);b.onclick=()=>{openEdit.mode=key;showFitting()};el.querySelector('.ak-actions').append(b);
   }
   for(const c of ['scenes',...clothes]){
-   const div=document.createElement('div');div.dataset.cat=c;div.innerHTML=`<div class="ak-subheading">${labels[c]}<span>${A[c].length} 项</span></div><div class="ak-choices"></div>`;
+   const div=document.createElement('div');div.dataset.cat=c;div.innerHTML=`<div class="ak-subheading">${labels[c]}<span>${t('count',{count:A[c].length})}</span></div><div class="ak-choices"></div>`;
    for(const v of A[c]){
      const b=btn(v.label,v.id);
      if(c==='scenes'){
@@ -241,7 +243,7 @@
   el.querySelector('.ak-confirm').onclick=()=>{
     const {key,kit}=openEdit,p=profile(key);p.kit=kit;p.manual=signature(kit)!==signature(p.base);
     hasWrite=true;const saved=flush();choose(key,kit);
-    if(saved)el.close();else $('#ak-edit-tip').textContent='此窗口已应用，浏览器未允许本地存储';
+    if(saved)el.close();else {openEdit.storageFailed=true;$('#ak-edit-tip').textContent=t('storageFailed')}
   };
   window.magiFitting(el);
  };
@@ -253,6 +255,7 @@
  }
  function showFitting(change=false){
   const {key,kit,svg,mode}=openEdit;
+  if(change)openEdit.storageFailed=false;
   A.style(svg,kit);
   put($('.ev-quote span'),A.lookup('scenes',kit.scenes).joke);
   if(change&&mode==='auto'&&openEdit.live().mood==='nap')openEdit.mode='normal';
@@ -261,14 +264,14 @@
    b.setAttribute('aria-pressed',String(b.dataset.val===(group?kit[group]:openEdit.mode)));
   }
   const duplicate=Object.entries(book).some(([k,v])=>k!==asId(key)&&signature(v?.kit)===signature(kit));
-  $('#ak-edit-tip').textContent=duplicate?'已有相同搭配':local?'仅保存到离线预览':'只为这位明日香保存';
+  $('#ak-edit-tip').textContent=openEdit.storageFailed?t('storageFailed'):duplicate?t('duplicate'):local?t('previewOnly'):t('savePilot');
   fittingPose();
  }
  function edit(key,title,live){
   const p=profile(key),kit={...p.kit},el=$('#ak-wardrobe');
-  $('#ak-edit-name').textContent=title;
+  $('#ak-edit-name').textContent=typeof title==='function'?title():title;
   $('#ak-fit').innerHTML=A.render(kit,key);
-  openEdit={key,kit,live,mode:'auto',svg:$('#ak-fit .ak-rig')};
+  openEdit={key,title,kit,live,mode:'auto',svg:$('#ak-fit .ak-rig')};
   showFitting();el.showModal();el.querySelector('.ak-options').scrollTop=0;el.querySelector('.ak-columns').scrollTop=0;el.querySelector('.ak-left').scrollTop=0;
  }
  function create(r){
@@ -289,12 +292,12 @@
        if(!response.ok)throw Error('mark');
        for(const items of [latest,S.rows,boardAll])if(Array.isArray(items))for(const row of items)if(same(row,ref.r))row.done=requested?1:0;
        render();
-     }catch{tick.title='本次操作未成功，请重试';tick.textContent='!'}
+     }catch{tick.title=t('retryMark');tick.textContent='!'}
      finally{tick.disabled=false}
     };
     el.append(tick);
   }
-  const show=()=>edit(ref.key,visibleTitle(ref.r),()=>emotion(ref.r));
+  const show=()=>edit(ref.key,()=>visibleTitle(ref.r),()=>emotion(ref.r));
   button.onclick=show;ref.enter.onclick=()=>{if(local||ref.r.drill)return show();flush();openSession(ref.r.proj,ref.r.id)};
   cards.set(key,ref);attach(svg);return ref;
  }
@@ -317,25 +320,26 @@
    c.r=r;put(c.el.querySelector(".m-channel"),"CH "+String(i+1).padStart(2,"0"));
    if(grid.children[i]!==c.el)grid.insertBefore(c.el,grid.children[i]||null);
    if(c.el.dataset.state!==a.state)c.el.dataset.state=a.state;
-   const title=visibleTitle(r),team=+r.subActive>0?`+${r.subActive} 人`:'';
-   if(c.title.textContent!==title){
+   const title=visibleTitle(r),team=+r.subActive>0?t('team',{count:r.subActive}):'';
+   {
      put(c.title,title); c.title.title=title;
-     c.enter.title=(local||r.drill?'试穿':'进入通话')+' · '+title;
-     c.dress.setAttribute('aria-label','换装与场景 · '+title);
+     c.enter.title=(local||r.drill?t('tryOn'):t('enterCall'))+' · '+title;
+     c.dress.setAttribute('aria-label',t('dress')+' · '+title);
    }
    if(c.tick){
     c.tick.hidden=!['turn','idle','done'].includes(a.state);
     if(!c.tick.hidden){
-     const undo=a.state==='done', label=undo?'重新打开':'标记为已处理';
+     const undo=a.state==='done', label=undo?t('reopen'):t('markDone');
      put(c.tick,undo?'↶':'✓');c.tick.title=label;c.tick.setAttribute('aria-label',label+' · '+title);
     }
    }
    c.svg.classList.toggle('ak-lid',!local&&!!prefs.customLaptop);
-   put(c.chip,states[a.state]);put(c.activity,a.caption);put(c.crowd,team);
+   put(c.chip,t('status.'+a.state));put(c.activity,a.caption);put(c.crowd,team);
    put(c.time,timeStr(Math.max(0,now-r.mtime)));
-   c.time.title='最近活动 '+new Date(r.mtime).toLocaleString('zh-CN');
-   const start=r.asked>0&&a.state==='working'?'本轮开始于 '+new Date(r.asked).toLocaleTimeString('zh-CN'):'';
-   c.activity.title=[r.ask,start,r.subTotal?'子代理 '+(Number(r.subActive)||0)+' / '+r.subTotal:'',r.dir].filter(Boolean).join(' · ');
+   c.time.title=t('lastActivity',{time:new Date(r.mtime).toLocaleString(locale())});
+   const start=r.asked>0&&a.state==='working'?t('turnStarted',{time:new Date(r.asked).toLocaleTimeString(locale())}):'';
+   c.activity.title=[r.ask,start,r.subTotal?t('subagents',{active:Number(r.subActive)||0,total:r.subTotal}):'',r.dir].filter(Boolean).join(' · ');
+   describeScene(c,profile(k).kit);
    motion(c.svg,a);
   });
   for(const b of document.querySelectorAll('.ak-filters button')){
@@ -345,22 +349,22 @@
   $('#ak-empty').hidden=!!rows.length;
   $('#m-sim').hidden=!!rows.length||practice||!hasRows||filter!=='all'||!!query;
   $('#m-exit').hidden=!practice;
-  put($('#ak-empty'),!hasRows?(failed?'连接中断，正在重试…':'正在连接本机…'):query?'没有匹配的会话':filter==='all'?'等待本机 Codex 会话，开始任务后会自动接入。':'这里暂时没有会话');
+  put($('#ak-empty'),!hasRows?(failed?t('disconnected'):t('connectingLocal')):query?t('noMatches'):filter==='all'?t('waitingSessions'):t('empty'));
   const sync=$('#ak-sync');sync.classList.toggle('ak-stale',!local&&(failed||now-syncAt>10000));
-  put(sync,practice||local||Q.get('demo')?'本地演示':!hasRows?'连接中':failed||now-syncAt>10000?'等待重连':'实时');
+  put(sync,practice||local||Q.get('demo')?t('demo'):!hasRows?t('connecting'):failed||now-syncAt>10000?t('reconnecting'):t('live'));
  }
  const exercise=[
-  ['nerv','cat','varsity','headset','plant','确认雷达上的不明物体','ask','review',12],
-  ['front','pilot','mint','none','bear','修复甜甜圈空投坐标','error','debug',9],
-  ['school','berry','none','blossom','pencils','设计放学后的社团海报','draw','creative',18],
-  ['plug','none','track','mic','duck','检查二号机同步率','test','test',35],
-  ['ramen','chef','plum','round','rabbit','整理深夜食堂菜单','done','praise',115],
-  ['beach','sail','sailor','stars','cat','提交红海度假申请','done','break',1320]
+  ['nerv','cat','varsity','headset','plant','nerv','ask','review',12],
+  ['front','pilot','mint','none','bear','front','error','debug',9],
+  ['school','berry','none','blossom','pencils','school','draw','creative',18],
+  ['plug','none','track','mic','duck','plug','test','test',35],
+  ['ramen','chef','plum','round','rabbit','ramen','done','praise',115],
+  ['beach','sail','sailor','stars','cat','beach','done','break',1320]
  ];
  function sampleRows(){
   const now=Date.now();
-  return exercise.map(([scenes,hats,outfits,acc,props,title,kind,task,age],i)=>{
-    const r={id:'drill-'+i,proj:'_magi_drill',drill:true,title,state:i===5?'idle':i===4?'turn':'working',
+  return exercise.map(([scenes,hats,outfits,acc,props,drillId,kind,task,age],i)=>{
+    const r={id:'drill-'+i,proj:'_magi_drill',drill:true,title:t('drill.'+drillId),state:i===5?'idle':i===4?'turn':'working',
       mtime:now-age*1000,asked:now-120000+i*1000,asuka:{kind,task,at:now-500,waiting:i===0}};
     const k=keyOf(r),hashKey=asId(k);
     if(!valid(book[hashKey]?.kit)){
@@ -394,10 +398,10 @@
  }
  function boot(){
   A.prepare();wardrobe();
-  const wall=document.createElement('section');wall.id='ak-wall';wall.setAttribute('aria-label','监考');
-  wall.innerHTML=`<div class="ak-tools"><div class="ak-nameplate"><div class="m-label"><b>监考室</b><small>CAM GRID</small></div><span id="ak-sync"></span></div><div class="ak-filters" role="group" aria-label="按状态筛选"></div><label class="ak-search">${glyph('find',16)}<input id="ak-find" type="search" placeholder="搜索会话" aria-label="搜索会话"></label><div class="m-density" role="group" aria-label="调整小窗密度"></div></div><div id="ak-scroll"><div id="ak-cards"></div><div id="ak-empty"></div></div>`;
-  wall.querySelector('#ak-scroll').insertAdjacentHTML('beforeend','<button hidden id="m-sim">体验六路场景演练</button>');
-  wall.querySelector('.ak-tools').insertAdjacentHTML('afterend','<button id="m-exit" hidden>演练数据 · 返回实时监考 ↵</button>');
+  const wall=document.createElement('section');wall.id='ak-wall';wall.setAttribute('aria-label',t('monitor'));
+  wall.innerHTML=`<div class="ak-tools"><div class="ak-nameplate"><div class="m-label"><b>${t('monitorRoom')}</b><small>CAM GRID</small></div><span id="ak-sync"></span></div><div class="ak-filters" role="group" aria-label="${t('filters')}"></div><label class="ak-search">${glyph('find',16)}<input id="ak-find" type="search" placeholder="${t('search')}" aria-label="${t('search')}"></label><div class="m-density" role="group" aria-label="${t('density')}"></div></div><div id="ak-scroll"><div id="ak-cards"></div><div id="ak-empty"></div></div>`;
+  wall.querySelector('#ak-scroll').insertAdjacentHTML('beforeend',`<button hidden id="m-sim">${t('exercise')}</button>`);
+  wall.querySelector('.ak-tools').insertAdjacentHTML('afterend',`<button id="m-exit" hidden>${t('exitExercise')}</button>`);
   (local?$('#ak-sample'):$('#center')).append(wall);
   for(const id of ['m-sim','m-exit','m-exercise']){
     const button=document.getElementById(id);if(!button)continue;
@@ -408,25 +412,73 @@
       render();$('#ak-scroll').scrollTop=0;
     };
   }
-  for(const [k,label]of Object.entries(states)){
-   const b=document.createElement('button');b.dataset.filter=k;b.innerHTML=label+' <i>0</i>';
+  for(const k of stateKeys){
+   const b=document.createElement('button');b.dataset.filter=k;b.innerHTML=t('status.'+k)+' <i>0</i>';
    b.onclick=()=>{filter=k;render();$('#ak-scroll').scrollTop=0};
    $('.ak-filters').append(b);
   }
   const input=$('#ak-find');
   input.oninput=()=>{render();$('#ak-scroll').scrollTop=0};
   input.onkeydown=e=>e.stopPropagation();
-  const scale=['适中','紧凑','大窗'];let ix=0;
-  try{ix=Math.max(0,scale.indexOf(localStorage.getItem(storeKey+'.size')))}catch{}
+  const scale=['normal','compact','large'],legacyScale=['适中','紧凑','大窗'];let ix=0;
+  try{const stored=localStorage.getItem(storeKey+'.size');ix=Math.max(0,scale.indexOf(stored),legacyScale.indexOf(stored))}catch{}
   const buttons=[2,0,1].map((index,i)=>{
    const b=document.createElement('button');b.type='button';
-   b.setAttribute('aria-label',scale[index]);b.title=scale[index];
+   b.setAttribute('aria-label',t('density.'+scale[index]));b.title=t('density.'+scale[index]);
    b.innerHTML='<i style="--cells:'+ (i+1)+'">'+('<b></b>').repeat((i+1)**2)+'</i>';
    b.onclick=()=>{ix=index;applySize();try{localStorage.setItem(storeKey+'.size',scale[ix])}catch{}};
    wall.querySelector('.m-density').append(b);return {b,index}
   });
   function applySize(){wall.dataset.size=String(ix);for(const {b,index} of buttons)b.setAttribute('aria-pressed',String(ix===index))}
   applySize();
+  // Only update labels on language changes. Keep filter, density, scroll position,
+  // outfit choices, open fitting dialog and live animation state intact.
+  function putLabel(el,value){
+    if(!el)return;
+    const label=Array.from(el.childNodes).find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());
+    if(label)label.textContent=value;else el.append(document.createTextNode(value));
+  }
+  addEventListener('magi-localechange',()=>{
+    wall.setAttribute('aria-label',t('monitor'));
+    put(wall.querySelector('.ak-nameplate .m-label b'),t('monitorRoom'));
+    wall.querySelector('.ak-filters').setAttribute('aria-label',t('filters'));
+    input.placeholder=t('search');input.setAttribute('aria-label',t('search'));
+    wall.querySelector('.m-density').setAttribute('aria-label',t('density'));
+    for(const {b,index} of buttons){b.title=t('density.'+scale[index]);b.setAttribute('aria-label',b.title)}
+    for(const b of wall.querySelectorAll('.ak-filters button'))putLabel(b,t('status.'+b.dataset.filter)+' ');
+    put($('#m-sim'),t('exercise'));put($('#m-exit'),t('exitExercise'));
+    const dialog=$('#ak-wardrobe');
+    put(dialog.querySelector('.ak-hdr h2'),t('wardrobe'));
+    dialog.querySelector('.ak-close').setAttribute('aria-label',t('close'));
+    put(dialog.querySelector('.ev-quote b'),t('name'));
+    const motions=dialog.querySelector('.ak-actions');
+    putLabel(motions.previousElementSibling,t('motion'));
+    put(motions.previousElementSibling.querySelector('span'),t('motionHint'));
+    for(const b of motions.querySelectorAll('[data-val]'))putLabel(b,t('face.'+b.dataset.val));
+    for(const category of dialog.querySelectorAll('[data-cat]')){
+      const c=category.dataset.cat,subheading=category.querySelector('.ak-subheading');
+      putLabel(subheading,labels[c]);
+      put(subheading.querySelector('span'),t('count',{count:A[c].length}));
+      for(const b of category.querySelectorAll('[data-val]')){
+        const v=A.lookup(c,b.dataset.val);
+        if(c==='scenes'){put(b.querySelector('span'),v.label);b.title=v.joke}
+        else putLabel(b,v.label);
+      }
+    }
+    putLabel(dialog.querySelector('.ak-rand'),t('random'));
+    putLabel(dialog.querySelector('.ak-default'),t('reset'));
+    putLabel(dialog.querySelector('.ak-confirm'),t('save'));
+    for(const {b,name} of watched.values()){
+      b.title=t('dressPilot',{name});b.setAttribute('aria-label',b.title);
+    }
+    for(const svg of document.querySelectorAll('.ak-rig'))svg.setAttribute('aria-label',t('name'));
+    for(const svg of document.querySelectorAll('.ak-commander'))svg.setAttribute('aria-label',t('commander'));
+    render();
+    if(openEdit){
+      put($('#ak-edit-name'),typeof openEdit.title==='function'?openEdit.title():openEdit.title);
+      showFitting();
+    }
+  });
   addEventListener('pagehide',flush);
   addEventListener('storage',e=>{if(e.key===storeKey&&!hasWrite){book=parse();for(const [k,c] of cards)choose(k,profile(k).kit);for(const m of watched.values())choose(m.k,profile(m.k).kit)}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();else flush()});
@@ -443,9 +495,9 @@
     if(first)return first.click();
   }else if(S.cur){
     const k=keyOf(S.cur);
-    return edit(k,'明日香 · 当前对话',()=>emotion(latest.find(r=>same(r,S.cur))||S.cur));
+    return edit(k,()=>t('asukaCurrent'),()=>emotion(latest.find(r=>same(r,S.cur))||S.cur));
   }
-  edit(keyOf(null),'明日香 · 预览',()=>({mood:'normal'}));
+  edit(keyOf(null),()=>t('asukaPreview'),()=>({mood:'normal'}));
  }
  function cleanup(){
   watched.forEach(m=>detach(m.svg));watched.clear();

@@ -526,3 +526,11 @@ body.replay #log .row:hover {background-color:#263235}
 @media(prefers-reduced-motion:reduce) {
  :is(#menu,#prefs) .sw:after,#menu h4.fold:before,#boardv .bcard {transition:none}
 }
+
+/* Functional switch and replay indicators, separate from decorative MAGI stamps. */
+html:lang(zh) :is(#prefs,#menu) .sw:before {content:"关"}
+html:lang(zh) :is(#prefs,#menu) .sw.on:before {content:"开"}
+html:lang(ja) :is(#prefs,#menu) .sw:before {content:"オフ"}
+html:lang(ja) :is(#prefs,#menu) .sw.on:before {content:"オン"}
+html:lang(zh) body.replay footer:before {content:"回放"}
+html:lang(ja) body.replay footer:before {content:"リプレイ"}

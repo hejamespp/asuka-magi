@@ -30,6 +30,9 @@ VIAddVersionKey /LANG=1033 "CompanyName" "hejamespp"
 !define MUI_ICON "${ICON_FILE}"
 !define MUI_UNICON "${ICON_FILE}"
 !define MUI_ABORTWARNING
+!define MUI_LANGDLL_ALLLANGUAGES
+!define MUI_LANGDLL_WINDOWTITLE "ASUKA MAGI"
+!define MUI_LANGDLL_INFO "Language / 语言 / 言語"
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckDirectory
 !insertmacro MUI_PAGE_DIRECTORY
@@ -40,13 +43,31 @@ VIAddVersionKey /LANG=1033 "CompanyName" "hejamespp"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
+!insertmacro MUI_LANGUAGE "Japanese"
 
 LangString AppBusy ${LANG_ENGLISH} "Close ASUKA MAGI and try again."
 LangString AppBusy ${LANG_SIMPCHINESE} "请先关闭 ASUKA MAGI，然后重试。"
+LangString AppBusy ${LANG_JAPANESE} "ASUKA MAGI を終了してから、もう一度お試しください。"
 LangString DirInUse ${LANG_ENGLISH} "Choose an empty folder or the current ASUKA MAGI folder."
 LangString DirInUse ${LANG_SIMPCHINESE} "请选择空文件夹或原有的 ASUKA MAGI 安装目录。"
+LangString DirInUse ${LANG_JAPANESE} "空のフォルダー、または現在の ASUKA MAGI のインストール先を選択してください。"
 LangString MoveFailed ${LANG_ENGLISH} "Could not uninstall the previous copy. Close ASUKA MAGI and try again."
 LangString MoveFailed ${LANG_SIMPCHINESE} "无法卸载旧版本。请先关闭 ASUKA MAGI 再重试。"
+LangString MoveFailed ${LANG_JAPANESE} "以前のバージョンをアンインストールできませんでした。ASUKA MAGI を終了してから、もう一度お試しください。"
+
+; NSIS defaults to the Windows display language. An interactive setup or
+; uninstall can also choose a language; /S never opens a picker.
+Function .onInit
+  ${IfNot} ${Silent}
+    !insertmacro MUI_LANGDLL_DISPLAY
+  ${EndIf}
+FunctionEnd
+
+Function un.onInit
+  ${IfNot} ${Silent}
+    !insertmacro MUI_LANGDLL_DISPLAY
+  ${EndIf}
+FunctionEnd
 
 ; Reject unrelated nonempty directories before overwriting any files.
 Function CheckDirectory

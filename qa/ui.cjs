@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const base=process.env.SITE||'http://127.0.0.1:14749';
 const local=process.argv.includes('live'),pic=(p,n)=>local?0:p.screenshot({path:`qa/${n}.png`});
 (async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--disable-background-networking','--no-default-browser-check','--disable-extensions']});
+ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--disable-background-networking','--no-default-browser-check','--disable-extensions']});
  try{
  const p=await b.newPage({viewport:{width:1152,height:846},locale:'zh-CN',serviceWorkers:'block'}),errors=[];
  p.setDefaultTimeout(6000);

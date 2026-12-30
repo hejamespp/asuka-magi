@@ -3,7 +3,8 @@
   <h1>ASUKA MAGI</h1>
   <p><strong>给 Agent Standup 换上明日香。</strong></p>
   <p>明日香主题改造 · Codex 本地会话监视 · 桌面版</p>
-  <p><a href="https://github.com/hejamespp/asuka-magi/releases/latest"><strong>下载 Windows / Linux 版</strong></a> · <a href="#english">English</a></p>
+  <p><strong>三语界面：简体中文 · English · 日本語</strong><br>main 源码版：右上角「设置 → 语言」即可切换；下方 v1.0.2 安装包不含此次更新。</p>
+  <p><a href="https://github.com/hejamespp/asuka-magi/releases/latest"><strong>下载 Windows / Linux 版</strong></a> · <a href="#english">English</a> · <a href="docs/ja.md">日本語</a></p>
 </div>
 
 <p align="center">
@@ -16,6 +17,7 @@
 
 ## 给 Standup 换了什么
 
+- **中英日三语界面**：监考室、通话、装备库和演练可即时切换。场景名称按各语言的 EVA 用语编写，真实会话记录不翻译。
 - **明日香主题的监考室**：每张卡片是一位明日香，代表一个 Codex 会话。角色会根据近期活动和等待时间改变表情与动作。
 - **碇司令坐镇通话窗口**。通话中的「你」和共享画面的小窗默认用 Q 版碇源堂头像。已经指定的自定义头像会保留。
 - **空闲自动关灯**。会话结束后，明日香的房间逐渐变暗。新任务开始时恢复照明，待确认和等待子代理的画面保持亮灯。
@@ -58,6 +60,8 @@ Windows 版按当前用户安装。可以选择有写入权限的空文件夹或
 安装包未签名，系统可能提示无法验证发布者。可用 Windows PowerShell 的 `Get-FileHash` 或 Linux 的 `sha256sum` 核对发布页的 [SHA256SUMS.txt](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/SHA256SUMS.txt)。
 
 ### 第一次打开
+
+**源码版的界面语言**：右上角 **设置 → 语言** 可选 **简体中文 / English / 日本語**，也可以跟随系统。更改即时生效，重启后保留。明日香的装备、模拟场景和内置演示有三套文案；真实会话标题、消息、命令和日志保持原文。本次更新在 main 源码中，上面的旧版 v1.0.2 安装包不包含这些改动。
 
 1. **先体验**：右上角设置 → **六路场景演练**。试试切换视图和给不同卡片换装。
 2. **看真实会话**：退出演练，回到「实时监考」。启动本机的 Codex 并发一条任务；应用从本地记录读取状态，显示可能略有延迟。
@@ -108,7 +112,8 @@ npm run dist
   <h1>ASUKA MAGI</h1>
   <p><strong>Give Agent Standup an Asuka makeover.</strong></p>
   <p>Asuka theme · Local Codex session monitoring · Desktop app</p>
-  <p><a href="https://github.com/hejamespp/asuka-magi/releases/latest"><strong>Download for Windows / Linux</strong></a> · <a href="README.md">中文</a></p>
+  <p><strong>Three interface languages: English · 日本語 · 简体中文</strong><br>On main, switch in Settings → Language. The v1.0.2 downloads below predate this update.</p>
+  <p><a href="https://github.com/hejamespp/asuka-magi/releases/latest"><strong>Download for Windows / Linux</strong></a> · <a href="README.md">中文</a> · <a href="docs/ja.md">日本語</a></p>
 </div>
 
 <p align="center">
@@ -121,6 +126,7 @@ I really like [Agent Standup](https://github.com/Atoll92/agent-standup). It's ge
 
 ### What's changed from Standup?
 
+- **English, Japanese and Simplified Chinese UI**: Switch languages in the monitor, call, gear bay and simulation. The theme uses familiar Evangelion names in each language; your own session content stays as written.
 - **An Asuka-themed monitoring room**: Each card depicts an Asuka representing one Codex session. Her expressions and movements change based on recent activity and waiting time.
 - **Commander Ikari in the call window**: Your tile and the shared-screen preview use a chibi Gendo Ikari portrait by default. Custom avatars you've already selected are preserved.
 - **Lights off when idle**: Once a session ends, Asuka's room gradually goes dark. The lights come back on when a new task starts. Sessions awaiting confirmation or waiting for subagents stay lit.
@@ -164,10 +170,10 @@ The installers are unsigned, so your operating system may warn that the publishe
 
 #### First launch
 
-The current app interface is in Chinese. The original menu labels below will help you find your way around.
+**Interface language (source build):** Open **Settings → Language** and select **English**, **日本語** or **简体中文**, or keep the system default. Changes apply immediately and survive a restart. The theme, gear, six-channel simulation and built-in demo have their own localized text; your own session names, messages and terminal output stay as written. This applies to the current source on main, not to the older v1.0.2 installers linked above.
 
-1. **Try the demo first**: Open Settings in the upper-right corner and choose **六路场景演练** (six-scene demo). Switch between views and customize individual cards.
-2. **Monitor real sessions**: Exit the demo and return to **实时监考** (live monitoring). Start Codex on your computer and send it a task. ASUKA MAGI reads status from local records, so updates may take a moment to appear.
+1. **Try the demo first**: Open Settings in the upper-right corner and choose **Six-channel simulation**. Switch between views and customize individual cards.
+2. **Monitor real sessions**: Exit the demo and return to the live **Monitor**. Start Codex on your computer and send it a task. ASUKA MAGI reads status from local records, so updates may take a moment to appear.
 3. **See what happened this round**: Open the corresponding card to inspect its activity. To change its outfit, click the clothing icon in the upper-right corner of the card.
 
 Keyboard shortcuts: `Ctrl` + `+` / `-` to zoom, `Ctrl+0` to reset zoom, `F11` for fullscreen, `Ctrl+R` to refresh and `Ctrl+W` to close. Use the arrow keys to navigate view and wardrobe options.
@@ -193,7 +199,7 @@ npm run dist
 
 The build script downloads both x64 Electron 45.8.2 runtimes and verifies their SHA-256 hashes. Installers are written to `dist/`. Set `ELECTRON_MIRROR` to use a mirror directory for the same Electron version.
 
-For development, run `MAGI_DEMO=1 npm start` to launch a local demo environment without real session records on port 14749. Browser tests also require Playwright and Google Chrome. Run `node qa/bay.cjs`, `node qa/ui.cjs`, `node qa/scenes.cjs`, `node qa/state.cjs`, `node qa/lights.cjs` and `node qa/commander.cjs`. The repository owner can also manually run the **Verify Windows release** workflow in Actions to verify the v1.0.2 installer checksum, default installation, custom-folder migration, in-place upgrade, simulated-session launch and uninstallation.
+For development, run `MAGI_DEMO=1 npm start` to launch a local demo environment without real session records on port 14749. Browser tests also require Playwright and Google Chrome. Run `node qa/bay.cjs`, `node qa/ui.cjs`, `node qa/scenes.cjs`, `node qa/state.cjs`, `node qa/lights.cjs` and `node qa/commander.cjs`. For the interactive three-language regression, run `node qa/i18n-ui.cjs` with Playwright installed; set `CHROME` to your Chromium binary if needed. This test starts its own isolated worker. The repository owner can also manually run the **Verify Windows release** workflow in Actions to verify the v1.0.2 installer checksum, default installation, custom-folder migration, in-place upgrade, simulated-session launch and uninstallation.
 
 - [`desktop/`](desktop/): Electron desktop window and local service.
 - [`core/`](core/): Session reading, activity parsing and UI. Characters and scenes live in [`core/public/asuka/`](core/public/asuka/).

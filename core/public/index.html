@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" translate="no">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -526,6 +526,9 @@
 <div id="card"></div><div id="recap"><div class="box"></div></div>
 
 <script src="/api/prefs.js"></script>
+<script src="/asuka/i18n.js"></script>
+<script src="/asuka/i18n-avatar.js"></script>
+<script src="/asuka/i18n-controls.js"></script>
 <script src="/asuka/hats.js"></script>
 <script src="/asuka/outfits.js"></script>
 <script src="/asuka/scenes.js"></script>
@@ -560,13 +563,16 @@ const Q = new URLSearchParams(location.search);
 const EMBED = Q.get('embed') === '1' || window.parent !== window;
 const APP = window.AS_APP && typeof window.AS_APP === 'object' && typeof window.AS_APP.rate === 'string' ? window.AS_APP : { kind: '', rate: 'https://github.com/hejamespp/asuka-magi' };   // where this page runs (appKind in server.js)
 
-let prefs = { lang: 'zh-CN', langChosen:true, leadName:'明日香', notifyChosen:true, callNew:false, shareUsage:false, updateNotice:false, usageAsked:true,updateAsked:true, charPack:'none', voice: false, voiceYou: false, roster: false, banter: true, reactions: false, office: false, officeVol: 0.8, vstyle: 'kokoro', notify: false, epi: false, vanish: true, music: false, station: 'fip', musicVol: 0.35, view: 'monitor', hideCode: true, ownNames: true, visits: true, askCard: false, followTab: true, files: true, callTr: false, voiceVol: 1 };
+let prefs = { lang: MagiI18n.systemLocale(), langChosen:false, leadName:'', notifyChosen:true, callNew:false, shareUsage:false, updateNotice:false, usageAsked:true,updateAsked:true, charPack:'none', voice: false, voiceYou: false, roster: false, banter: true, reactions: false, office: false, officeVol: 0.8, vstyle: 'kokoro', notify: false, epi: false, vanish: true, music: false, station: 'fip', musicVol: 0.35, view: 'monitor', hideCode: true, ownNames: true, visits: true, askCard: false, followTab: true, files: true, callTr: false, voiceVol: 1 };
 const PREF_DEFAULTS = { ...prefs };   // for ⚙ → All settings → Reset to defaults
 let leadProject = null;   // the project of the loaded live call or replay, supplied by the server before naming its agents
 let prefsBase = {};   // the settings file as this page last knew it: a save sends only what changed since (prefsPatch), so another window's newer choices are not written over
 { let loc = {}; try { loc = JSON.parse(localStorage.getItem('cc.prefs') || '{}') || {}; } catch {}   // the settings file (shared by every window) and this origin's copy: the more recent one wins
   const sv = window.SAVED_PREFS && typeof window.SAVED_PREFS === 'object' ? window.SAVED_PREFS : {}; prefsBase = JSON.parse(JSON.stringify(sv)); const won = (sv._t || 0) >= (loc._t || 0) && Object.keys(sv).length ? sv : loc; Object.assign(prefs, won); delete prefs._patch;   /* a tie: this window saved last, and the file holds that save merged with what the other windows changed */ if (Object.keys(won).length && !('roster' in won)) prefs.roster = true;   /* settings saved before the list could be turned off: it stays as they had it, on */
   if ((+sv.shareUsageT || 0) > (+prefs.shareUsageT || 0)) { prefs.shareUsage = sv.shareUsage; prefs.shareUsageT = sv.shareUsageT; prefs.usageAsked = sv.usageAsked; } }   // the usage answer: the newest one, as the server keeps it (this origin's copy may hold an older one)
+// An explicit choice (including a legacy one) wins over the system setting.
+if (!prefs.langChosen) prefs.lang = MagiI18n.systemLocale();
+MagiI18n.setLocale(prefs.lang, false);
 const HAD_PREFS = !!prefs._t;   // someone who used the app before this page: shown once where the settings went
 if (!HAD_PREFS) prefs.menuTipSeen = true;   // a first visit: the menu was never anywhere else for this person, so the tip is not shown on the next visits either
 if (prefs.vstyle === 'babble') prefs.vstyle = 'animal', prefs.vstyleChosen = true;
@@ -585,8 +591,8 @@ const putPrefs = () => { const prev = prefsBase; return fetch('/api/prefs', { me
 const savePrefs = () => { prefs._t = Date.now(); if (prefs.shareUsage !== shareWas) { shareWas = prefs.shareUsage; prefs.shareUsageT = Date.now(); } if (prefs.updateNotice !== updWas) { updWas = prefs.updateNotice; prefs.updateNoticeT = Date.now(); } try { localStorage.setItem('cc.prefs', prefsOut()); } catch {} clearTimeout(prefsTimer); prefsTimer = setTimeout(() => { putPrefs().catch(() => {}); }, 400); };
 // Languages: French and English live in the code as pairs L(french, english); every other language is a catalogue public/locales/<code>.json mapping the English text to its translation.
 // A missing string falls back to English, so a half-translated language still works. See public/locales/README.md to add one.
-const LANGS = [['en', 'English', 'en'], ['fr', 'Français', 'fr'], ['zh-TW', '繁體中文', 'zh-Hant-TW'], ['zh-CN', '简体中文', 'zh-Hans-CN'], ['es', 'Español', 'es'], ['de', 'Deutsch', 'de'], ['da', 'Dansk', 'da'], ['pt-BR', 'Português (Brasil)', 'pt-BR'], ['ja', '日本語', 'ja'], ['ko', '한국어', 'ko'], ['vi', 'Tiếng Việt', 'vi']];
-let LOC = {};
+const LANGS = [['en', 'English', 'en'], ['ja', '日本語', 'ja'], ['zh-CN', '简体中文', 'zh-Hans-CN'], ['fr', 'Français', 'fr'], ['zh-TW', '繁體中文', 'zh-Hant-TW'], ['es', 'Español', 'es'], ['de', 'Deutsch', 'de'], ['da', 'Dansk', 'da'], ['pt-BR', 'Português (Brasil)', 'pt-BR'], ['ko', '한국어', 'ko'], ['vi', 'Tiếng Việt', 'vi']];
+let LOC = {}, localeRequest = 0;
 const FR = () => prefs.lang === 'fr';
 // The language the call is held in: what the agents say is translated into it, the little built-in lines exist in it and its voices are used. A French interface means a French call, as it always did.
 // Spanish and Brazilian Portuguese are one too, unless the person switches it off (⚙ → Language). Translating sends the lines to Anthropic through their own Claude Code and counts on their plan, which
@@ -596,7 +602,7 @@ const CALL_LANG = { fr: 'fr', es: 'es', 'pt-BR': 'pt', de: 'de', da: 'da', ja: '
 const NATURAL = new Set(['de', 'da', 'ja', 'ko', 'zh', 'vi']);   // held in these only when the person said yes (prefs.callNew), asked once on the call: they were English calls until 1.47, and translating sends what the agents say. Their voices are natural or none: never a system voice, the babble until the natural ones are there
 let noTr = false, healthKnown = false;   /* healthKnown: /api/health has answered, so noTr is known */   // no Claude Code and no API key on this computer: nothing can be translated, and a Spanish or Portuguese call is not held (French goes on saying what is missing, as it always did)
 const CALL = () => { if(location.protocol==='magi:')return 'en'; const l = CALL_LANG[prefs.lang]; return l && (l === 'fr' || ((NATURAL.has(l) ? prefs.callNew === true : prefs.callTr) && !noTr)) ? l : 'en'; }, TRL = () => CALL() !== 'en';
-const TLANG = () => (CALL() === 'zh' && prefs.lang === 'zh-TW' ? 'zt' : CALL());   // what the call is written in: Chinese is one language for the voices (Mandarin) and two for the text, Simplified (zh) and Traditional as in Taiwan (zt)
+const TLANG = () => (S.demo && (prefs.lang === 'ja' || prefs.lang === 'zh-CN') ? (prefs.lang === 'ja' ? 'ja' : 'zh') : CALL() === 'zh' && prefs.lang === 'zh-TW' ? 'zt' : CALL());   // what the call is written in: Chinese is one language for the voices (Mandarin) and two for the text, Simplified (zh) and Traditional as in Taiwan (zt)
 const FR_L = 'le|la|les|des|une|un|et|est|pour|dans|que|qui|pas|sur|avec|je|tu|nous|vous|ce|cette|ça|du|au|aux|mais|sont|été|fait|plus|ne|ont|il|elle|ils|elles|très|aussi|donc|bien|tout|voici|voilà|merci|oui|non|comme|où|déjà|encore', FR_W = new RegExp('\\b(' + FR_L + ')\\b', 'gi'), EN_W = /\b(the|and|is|are|to|of|in|that|with|for|this|it|on|you|we|not|have|has|was|be|will|can|from|your|at|as|but|all|now|also|done|here|there|which|what|then|just|so)\b/gi;
 // Spanish and Portuguese: only words that are neither French nor English words, and that the other of the two does not have (para, por, como, este… say nothing). Accents are not ASCII: the edges are spelled out.
 const wordsRe = (w) => new RegExp('(^|[^\\p{L}\\p{N}_])(?:' + w + ')(?![\\p{L}\\p{N}_])', 'giu');
@@ -616,9 +622,25 @@ const langOf = (t) => {   // the language a line clearly reads as ('fr', 'en', '
 };
 const tr = (en) => (prefs.lang === 'en' || prefs.lang === 'fr' ? en : LOC[en] || en);
 const L = (fr, en) => (FR() ? fr : tr(en));
-async function loadLocale(code) { LOC = {}; if (code === 'en' || code === 'fr') return; try { const r = await fetch('/locales/' + encodeURIComponent(code) + '.json'); if (r.ok) LOC = await r.json(); } catch {} }
+async function loadLocale(code) {
+  const request = ++localeRequest;
+  let table = {};
+  if (code !== 'en' && code !== 'fr') {
+    try {
+      const r = await fetch('/locales/' + encodeURIComponent(code) + '.json');
+      if (r.ok) table = await r.json();
+    } catch {} // Offline/missing catalog: built-in English remains usable.
+  }
+  if (request !== localeRequest) return false;
+  LOC = table; MagiI18n.setLocale(code, false); return true;
+}
 async function setLang(code, save) {
-  if (!LANGS.some((l) => l[0] === code)) code = 'en'; prefs.lang = code; await loadLocale(code); if (save) { langKeep = null; prefs.langChosen = true; savePrefs(); }
+  const followSystem = code === 'auto';
+  if (followSystem) code = MagiI18n.systemLocale();
+  if (!LANGS.some((l) => l[0] === code)) code = 'en';
+  prefs.lang = code;
+  if (!await loadLocale(code)) return;
+  if (save) { langKeep = null; prefs.langChosen = !followSystem; savePrefs(); }
   if (TRL()) fetch('/api/warm?lang=' + TLANG()).catch(() => {}); AUD.stopAll(); synth && synth.cancel(); applyLang(); if (TRL()) prefetchTr(S.idx); kokoroUI(); voiceOffer(); callNote(); paintMissing();   /* its texts, and the offer to add the voices of this language */
 }
 
@@ -629,10 +651,10 @@ const NAMES = ['Ada','Linus','Grace','Alan','Margaret','Dennis','Barbara','Ken',
 const nameBook = {};   // agent id → unique first name within the session
 // The lead's name: Margot, the global default, the current project override, or the name in the editor (agentStandup.leadName, which wins: AS_APP.lead, see appKind in server.js). Plain text of 24 characters at most: it is written into the page in many places.
 // typeof: the landing page reuses this section and has neither prefs nor APP
-const LEAD_NAME = 'Margot', cleanLead = (v) => Array.from(String(v == null ? '' : v).replace(/'/g, '’').replace(/[\u0000-\u001f\u007f-\u009f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 24).join('').trim();
+const defaultLead = () => MagiI18n.t('shell.lead'), cleanLead = (v) => Array.from(String(v == null ? '' : v).replace(/'/g, '’').replace(/[\u0000-\u001f\u007f-\u009f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 24).join('').trim();
 // One top-level preference per project: the existing prefsPatch merges independent window edits without replacing a shared map.
 const projectLeadKey = () => typeof leadProject === 'object' && leadProject ? 'leadName:' + leadProject.key : '';
-const leadName = () => (typeof APP === 'object' && APP && cleanLead(APP.lead)) || (typeof prefs === 'object' && prefs && (cleanLead(prefs[projectLeadKey()]) || cleanLead(prefs.leadName))) || LEAD_NAME;
+const leadName = () => (typeof APP === 'object' && APP && cleanLead(APP.lead)) || (typeof prefs === 'object' && prefs && (cleanLead(prefs[projectLeadKey()]) || cleanLead(prefs.leadName))) || defaultLead();
 const isLeadName = (n) => { const l = leadName().toLocaleLowerCase(), s = String(n || '').toLocaleLowerCase(); return !!n && (s === l || (s.startsWith(l + ' ') && /^\d+$/.test(s.slice(l.length + 1)))); };   // whatever the capitals: Ivan and ivan would read as one agent, and Ivan 2 as a fork of the lead
 // Your own names for the sub-agents (⚙ → All settings → Sub-agent names, prefs.subNames: names separated by commas), given in your order instead of the built-in list. Parsed again only when the text changes
 let subListMemo = { text: null, list: [] };
@@ -827,8 +849,8 @@ function persona0(a) {
   const h = hash(a.id), base = { ...a, given: a.twinN ? leadName() + ' ' + a.twinN : 'given' in a ? a.given : a.name };   // twinN: a fork, named after the lead whatever the lead is called now
   if (a.id === 'main') return { ...base, name: leadName(), role: L('Chef', 'Lead'), shirt: '#e8845f', shape: 0, acc: 1, eye: 0, glasses: false, scene: 6, prop: 1, acc2: '#f5c04a', lead: true, vi: 0, gid: 'main' };
   if (a.id === 'user') return { ...base, name: L('Vous', 'You'), role: L('Humain', 'Human'), shirt: '#8a94c9', shape: 1, acc: 2, eye: 1, glasses: false, scene: 7, prop: 1, acc2: '#ff7a6b', vi: 3, gid: 'user' };
-  if (/^fork$/i.test(a.type || '')) return { ...base, name: subName(base, h), roleEn: a.roleEn || a.role, role: (FR() && a.roleFr) || a.roleEn || a.role, shirt: '#e8845f', shape: 0, acc: 1, eye: 0, glasses: true, scene: (h >>> 18) % 6, prop: 1, acc2: '#f5c04a', vi: 0, twin: true, gid: h.toString(36) };   // a fork (Claude Code's subagent_type "fork", on by default since 2.1.302) starts as a copy of the lead: the lead's face, shirt and voice, glasses and a room of its own to tell them apart
-  return { ...base, name: subName(base, h), roleEn: a.roleEn || a.role, role: (FR() && a.roleFr) || a.roleEn || a.role, shirt: PAL[(h >>> 6) % 8], shape: (h >>> 3) % 5, acc: (h >>> 9) % 6, eye: (h >>> 12) % 3, glasses: ((h >>> 15) % 4) === 0,
+  if (/^fork$/i.test(a.type || '')) return { ...base, name: subName(base, h), roleEn: a.roleEn || a.role, role: (FR() && a.roleFr) || (S.demo && a.roleL10n?.[prefs.lang]) || a.roleEn || a.role, shirt: '#e8845f', shape: 0, acc: 1, eye: 0, glasses: true, scene: (h >>> 18) % 6, prop: 1, acc2: '#f5c04a', vi: 0, twin: true, gid: h.toString(36) };   // a fork (Claude Code's subagent_type "fork", on by default since 2.1.302) starts as a copy of the lead: the lead's face, shirt and voice, glasses and a room of its own to tell them apart
+  return { ...base, name: subName(base, h), roleEn: a.roleEn || a.role, role: (FR() && a.roleFr) || (S.demo && a.roleL10n?.[prefs.lang]) || a.roleEn || a.role, shirt: PAL[(h >>> 6) % 8], shape: (h >>> 3) % 5, acc: (h >>> 9) % 6, eye: (h >>> 12) % 3, glasses: ((h >>> 15) % 4) === 0,
            scene: (h >>> 18) % 6, prop: (h >>> 21) % 3, acc2: PAL[(h >>> 24) % 8], vi: h >>> 4, gid: h.toString(36) };
 }
 
@@ -1022,7 +1044,8 @@ const noHan = (t) => t.replace(/[㐀-䶿一-鿿豈-﫿]+/g, ' ').replace(/[。�
 // ---------- translation (local claude CLI) ----------
 const trMaps = {}, trMap = (l = TLANG()) => (trMaps[l] = trMaps[l] || new Map()), trPending = new Map();
 const trMem = { has: (t) => trMap().has(t), get: (t) => trMap().get(t), set: (t, v, l) => trMap(l).set(t, v) };   // one memory per language of the call: what was translated into French is not what is said in Spanish
-const baseText = (ev, max) => short(ev.text, max || (S.live ? (ev.kind === 'order' ? 220 : 180) : (ev.kind === 'order' ? 200 : 230)));
+const displayText = ev => (S.demo && ev.textL10n?.[prefs.lang]) || ev.text;
+const baseText = (ev, max) => short(displayText(ev), max || (S.live ? (ev.kind === 'order' ? 220 : 180) : (ev.kind === 'order' ? 200 : 230)));
 function ensureTr(texts) {
   const lang = TLANG(), pk = (t) => lang + '|' + t; if (lang === 'en') return Promise.resolve([]);
   texts = [...new Set(texts)].filter((t) => t && !trMem.has(t)).filter((t) => langOf(t) !== lang);   // already in the language of the call: nothing to translate
@@ -2383,11 +2406,11 @@ setInterval(() => {
 
 // ---------- speaking tiles ----------
 const mouths = new Map();
-function startTalk(id, text, label) {
+function startTalk(id, text, label, sourceEvent = null) {
   const t = $('#t-' + id); if (!t) return; endThought(id); const akFace = t.querySelector('.ak-rig'); if(akFace) AsukaArt.apply(akFace,'talk',t.classList.contains('working')); stopMumble(); TH.next[id] = Math.max(TH.next[id] || 0, Date.now() + 8000);   // a spoken line takes the bubble and the floor
   if (S.present && S.present !== id) hidePresent();
   S.spokeAt = performance.now(); S.fill = 0; S.mused = false;
-  if (!S.speakers.size && !(S.focusLock > Date.now())) setFocus(id); S.gone.delete(id); if (S.doneAt[id] != null) S.doneAt[id] = S.clock; if (t.style.display === 'none') flip(() => (t.style.display = '')); const fresh = !t.classList.contains('speaking'); t.classList.add('speaking'); if (fresh && !S.hold) { oneShot(t, 'inhale', 360); listen(id, text); } S.speakers.add(id); S.say[id] = { text, label }; AUD.duck(true);
+  if (!S.speakers.size && !(S.focusLock > Date.now())) setFocus(id); S.gone.delete(id); if (S.doneAt[id] != null) S.doneAt[id] = S.clock; if (t.style.display === 'none') flip(() => (t.style.display = '')); const fresh = !t.classList.contains('speaking'); t.classList.add('speaking'); if (fresh && !S.hold) { oneShot(t, 'inhale', 360); listen(id, text); } S.speakers.add(id); S.say[id] = { text, label, sourceEvent }; AUD.duck(true);
   const shown0 = pieces(text), first = shown0.length > 1 ? shown0[0] : text; const b = t.querySelector('.bubble'); b.innerHTML = (label ? `<small>${esc(label)}</small>` : '') + esc(first);
   if (S.present === id) { $('#pcap').textContent = first; $('#pcam').classList.add('speaking'); }
   const m = t.querySelector('.mouthE'); let open = false, lvS = 0, oS = 0, syl = 0, sylN = 0, sylA = 1, n = 0; clearInterval(mouths.get(id));
@@ -2599,7 +2622,7 @@ function renderDetail() {
   $('#dbody').innerHTML = tokHtml + (id === 'main' ? revHtml() : '') + (order ? `<h3>${L('Consigne de', 'Prompt from')} ${esc(nameOf(order.agent))}</h3><pre>${esc(order.text)}</pre>` : '') +
     (id === 'user' ? costumeHtml() + (S.idleHtml = (S.idleFor === S.detailOpen && S.idleHtml) || idleHtml(), S.idleFor = S.detailOpen, S.idleHtml) : `<h3>${L('Outils', 'Tools')} (${tools.length})</h3><div>${Object.entries(counts).map(([n, c]) => `${esc(n)} ×${c}`).join(' · ') || '—'}</div>` +
     `<h3>${L('Activité récente', 'Recent activity')}</h3>` + (S.term[id] || []).slice(-30).reverse().map((e) => `<details><summary>${e.end == null ? '⠋' : e.err ? '✗' : '✓'} ${esc(e.tool.name)} <span class="dim">${e.end != null ? fmtDur(e.end - e.ts) : L('en cours', 'running')}</span> — ${esc((e.tool.arg || '').slice(-60))}</summary><pre>${esc((e.tool.d && e.tool.d.kind === 'cmd' ? '$ ' + e.tool.d.text + '\n' : '') + (e.out || ''))}</pre>${e.img && S.cur ? `<img class="dimg" src="${esc(mediaUrl(id, e.id, 0))}" alt="" loading="lazy">` : ''}</details>`).join('')) +
-    evs.filter((e) => e.agent === id && (e.kind === 'say' || e.kind === 'report')).map((e) => `<h3>${e.kind === 'report' ? L('Rapport final', 'Final report') : L('A dit', 'Said')}</h3><pre>${esc(e.text)}</pre>`).join('');
+    evs.filter((e) => e.agent === id && (e.kind === 'say' || e.kind === 'report')).map((e) => `<h3>${e.kind === 'report' ? L('Rapport final', 'Final report') : L('A dit', 'Said')}</h3><pre>${esc(displayText(e))}</pre>`).join('');
   const hw = $('#dbody [data-hwpack]'); if (hw) hw.onclick = () => { CHPICK.more = 'halloween'; openChars(); };
   if (id === 'main') revBind();
 }
@@ -3377,7 +3400,7 @@ async function run(i) {
     const playOne = (g) => {
       applyStatus(g); if (g.end) paintStates(); g._as = g.kind; if (g.agent === 'user') S.owed = true; else if (g.agent === 'main') S.owed = false;   // your order waits for a word from the lead
       const label = g.kind === 'order' ? `${L('pour', 'to')} ${nameOf(g.to)}` : g.kind === 'report' ? `${L('rapport à', 'report to')} ${nameOf(g.to)}` : '', line = talkLine(g);
-      startTalk(g.agent, line, label); if (g.kind === 'user' && g.img > 0 && g.iid) showYourPics(g); if (g.kind === 'say') shareMsg(g);
+      startTalk(g.agent, line, label, g); if (g.kind === 'user' && g.img > 0 && g.iid) showYourPics(g); if (g.kind === 'say') shareMsg(g);
       if (g.kind === 'order') { S.status[g.to] = 'working'; AUD.join(); setTimeout(() => { paintStatus(); fly(g.agent, g.to, '📨'); popTile(g.to); }, 30); }
       if (g.kind === 'report') { AUD.ding(); setTimeout(() => { fly(g.agent, g.to, '✅'); popTile(g.agent); }, 30); }
       const said = clipSpeech(line, S.pace); if (g.agent === 'main' && g.kind === 'say') { const full = plain(g.text), key = said.replace(/…$/, '').trim().slice(-30), pos = key ? full.indexOf(key) : -1, n = pos >= 0 ? pos + key.length : said.length; S.mainSaid = { ev: g, said: n, full: n >= full.length - 5 }; }
@@ -3419,7 +3442,7 @@ function showMoment(i) {
   if (e.kind === 'tools') {
     tickTools(e);
     for (let k = i + 1; k < Math.min(S.events.length, i + 10); k++) { const r = S.events[k]; if (r.kind === 'results' && r.agent === e.agent && r.items.some((it) => e.tools.some((t) => t.id === it.id))) applyResults(r); }
-  } else if (!quiet(e)) startTalk(e.agent, spoken(e), '');
+  } else if (!quiet(e)) startTalk(e.agent, spoken(e), '', e);
   paintStatus();
 }
 
@@ -3829,13 +3852,40 @@ function applyLang() {
   document.querySelectorAll('[data-fr]').forEach((el) => (el.textContent = FR() ? el.dataset.fr : tr(el.dataset.en)));
   document.querySelectorAll('#viewSeg button').forEach((b) => { b.title = b.getAttribute("aria-label") || b.textContent; });   // in a narrow window they are icons: the name stays as a tooltip
   $('#callTrMi').style.display = CALL_LANG[prefs.lang] && !FR() ? '' : 'none'; $('#callTrMi').dataset.t = NATURAL.has(CALL_LANG[prefs.lang]) ? 'callNew' : 'callTr';   /* German, Danish, Japanese, Korean: a yes of their own (callNew), off until given */
-  const sel = $('#langSel'); if (!sel.options.length) sel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join(''); sel.value = prefs.lang;
+  const sel = $('#langSel');
+  if (!sel.options.length) {
+    sel.add(new Option('', 'auto')); for (const [c, n] of LANGS) sel.add(new Option(n, c));
+  }
+  sel.options[0].textContent = MagiI18n.t('shell.followSystem');
+  sel.value = prefs.langChosen || langKeep != null ? prefs.lang : 'auto';
+  sel.setAttribute('aria-label', MagiI18n.t('shell.language'));
+  $('#tabs').setAttribute('aria-label', MagiI18n.t('shell.sessions'));
+  $('#seek').setAttribute('aria-label', MagiI18n.t('shell.timeline'));
+  $('#speed').setAttribute('aria-label', MagiI18n.t('shell.speed'));
+  for (const q of ['#vOfferX','#packNoteX','#trNoteX']) document.querySelector(q)?.setAttribute('aria-label', L('Fermer', 'Close'));
+  if (S.demo) { S.title = L('Démo — une équipe corrige un login lent', 'Demo — a team fixes a slow login'); $('#subtitle').textContent = S.title; }
   [['#bPlay', L('Pause / Lecture (espace)', 'Pause / Play (space)')], ['#bLog', L('Transcription', 'Transcript')], ['#bMute', L('Son (touche M)', 'Sound (M key)')], ['#bMenu', L('Réglages', 'Settings')], ['#dclose', L('Fermer', 'Close')], ['#officeVol', L('Volume de l’ambiance', 'Ambience volume')], ['#voiceVol', L('Volume des voix', 'Voice volume')], ['#musicVol', L('Volume de la musique', 'Music volume')], ['#liveProj', L('Projet à suivre', 'Project to follow')], ['#reactBar', L('Réactions', 'Reactions')], ['#logQ', L('Rechercher dans la transcription', 'Search the transcript')], ['#roster', L('Agents', 'Agents')], ['#leadName', L('Nom de l’agent principal', 'Lead agent name')], ['#dren', L('Renommer', 'Rename')]].forEach(([q, t]) => { const el = $(q); if (!el) return; el.title = t; el.setAttribute('aria-label', t); }); $('#logQ').placeholder = L('Rechercher…', 'Search…'); $('#menuQ').placeholder = L('Chercher un réglage…', 'Search settings…'); $('#menuQ').setAttribute('aria-label', $('#menuQ').placeholder); $('#sps').setAttribute('aria-label', L('Vitesses prédéfinies', 'Speed presets')); document.querySelectorAll('#reactBar button').forEach((b) => b.setAttribute('aria-label', b.dataset.e));
   leadField(); subField();
   $('#gB').textContent = L('🔊 Activer le son', '🔊 Turn on sound'); $('#gB').title = L('Ou cliquez n’importe où dans l’appel', 'Or click anywhere in the call');
   $('#eDemo').textContent = L('▶ Voir la démo', '▶ Watch the demo'); $('#eT').textContent = L('En attente d’une session', 'Waiting for a session'); $('#eP').innerHTML = watched() ? esc(L('Aucune session pour l’instant. Lancez Claude Code, Codex, Mistral Vibe, Antigravity ou Cursor dans {0} : l’appel démarrera tout seul.', 'No session yet. Start Claude Code, Codex, Mistral Vibe, Antigravity or Cursor in {0}: the call will start by itself.')).replace('{0}', () => `<b>${esc(watched())}</b>`) : esc(L('Aucune session sur cet ordinateur pour l’instant. Lancez Claude Code, Codex, Mistral Vibe, Antigravity ou Cursor (ou une tâche Cowork) : l’appel démarrera tout seul.', 'No session on this computer yet. Start Claude Code, Codex, Mistral Vibe, Antigravity or Cursor (or a Cowork task): the call will start by itself.'));
   for (const id in S.agents) { const p = persona(S.agents[id]); Object.assign(S.agents[id], { name: p.name, role: p.role }); const t = $('#t-' + id); if (t) { t.querySelector('.tag span').textContent = p.role; t.querySelector('.tag b').textContent = p.name; if (id === 'main' || id === 'user') t.querySelector('.tag span').textContent = p.role; } }
   document.querySelectorAll('#menu .mi[data-t], #prefs .mi[data-t]').forEach((b) => b.querySelector('.sw').classList.toggle('on', !!prefs[b.dataset.t])); renderCoffee(); renderTokens(); updateHint(); renderLog(true); syncUI();
+  renderHighlights(); updateTitle();
+  for (const p of Object.values(S.agents)) {
+    const tile = document.getElementById('t-' + p.id);
+    if (tile) tile.setAttribute('aria-label', p.name + ' — ' + p.role);
+    const say = S.say[p.id], ev = say?.sourceEvent;
+    if (S.demo && ev?.textL10n) {
+      captionClear(p.id);
+      say.text = spoken(ev);
+      if (say.label) say.label = ev.kind === 'order' ? L('pour', 'to') + ' ' + nameOf(ev.to) : ev.kind === 'report' ? L('rapport à', 'report to') + ' ' + nameOf(ev.to) : say.label;
+      setCaption(p.id, pieces(say.text)[0] || say.text);
+    }
+  }
+  if (S.detail) renderDetail();
+  if (prefs.view === 'tree') renderTree();
+  if (prefs.view === 'board') renderBoardView();
+  MagiI18n.refresh(); // After upstream labels, repaint the theme in-place (including an open fitting room).
 }
 const elsewhere = () => !!(S.owner && S.owner !== CID);
 function applyMute() {
@@ -3856,6 +3906,7 @@ function setView(v) { prefs.view = v; savePrefs(); document.body.classList.toggl
 
 $('#viewSeg').onclick = (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
 $('#langSel').onchange = () => setLang($('#langSel').value, true);
+addEventListener('languagechange', () => { if (!prefs.langChosen && langKeep == null) setLang('auto', false); });
 const LAP = { id: '' };   // now and then one character pulls out its laptop for 7 to 14 seconds: one at a time, about every 40 seconds, preferably one at work. ⚙ → Characters → laptop keeps them all out instead
 setInterval(() => {
   if (prefs.customLaptop || document.hidden || LAP.id || Math.random() > .13) return;
@@ -3925,8 +3976,8 @@ $('#station').onchange = (e) => { prefs.station = e.target.value; savePrefs(); A
 $('#chatSel').value = ['quiet', 'normal', 'lively'].includes(prefs.chat) ? prefs.chat : 'normal'; $('#chatSel').onchange = () => { prefs.chat = $('#chatSel').value; savePrefs(); };
 // ⚙ → All settings → Lead agent name (empty: Margot). The editor's agentStandup.leadName wins over it: the field then shows that name, greyed, and says where it is set
 function leadField(projectChanged = false) {
-  const f = $('#leadName'), ed = cleanLead(APP.lead); f.disabled = !!ed; if (document.activeElement !== f || ed) f.value = ed || cleanLead(prefs.leadName);
-  const p = $('#projectLeadName'), key = projectLeadKey(); p.disabled = !!ed || !key; p.placeholder = cleanLead(prefs.leadName) || LEAD_NAME;
+  const f = $('#leadName'), ed = cleanLead(APP.lead); f.disabled = !!ed; f.placeholder = defaultLead(); if (document.activeElement !== f || ed) f.value = ed || cleanLead(prefs.leadName);
+  const p = $('#projectLeadName'), key = projectLeadKey(); p.disabled = !!ed || !key; p.placeholder = cleanLead(prefs.leadName) || defaultLead();
   if (projectChanged || document.activeElement !== p || ed) p.value = ed || (key ? cleanLead(prefs[key]) : '');
   const ph = $('#projectLeadHint'); ph.textContent = key ? leadProject.label + ' · ' + L('Vide : utiliser le nom par défaut.', 'Empty: use the default name.') : L('Ouvrez un projet pour choisir son nom.', 'Open a project to choose its name.');
   const h = $('#leadHint'); h.style.display = ed ? '' : 'none'; h.textContent = ed ? L('Choisi dans les réglages de l’éditeur (agentStandup.leadName)', 'Set in the editor’s settings (agentStandup.leadName)') : '';
@@ -4195,9 +4246,7 @@ if (EMBED) $('#mBrowser').style.display = $('#mFollowTab').style.display = '';
   if (!prefs.firstDay) { prefs.firstDay = HAD_PREFS ? '2000-01-01' : new Date().toISOString().slice(0, 10); savePrefs(); }   // the first day the call is in view asks nothing (see firstDay); someone who used the app before has had theirs
   if (!LANGS.some((l) => l[0] === prefs.lang)) prefs.lang = 'en'; await loadLocale(prefs.lang); voiceOffer(); kokoroUI(); await loadChars();
   document.body.classList.toggle('rost', !!prefs.roster); document.body.classList.toggle('react', !!prefs.reactions); document.body.classList.toggle('focusl', !!prefs.focusLayout); setView(Q.get('view')==='monitor' ? 'monitor' : prefs.view); menuInit(); addEventListener('click', () => { try { if (prefs.notify && !EMBED && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {} }, { once: true }); applyLang(); applyMute(); TTS.init().then(updateHint);
-  loadHealth().then(() => {   // French by default only if translation can actually work; otherwise stay in English without a warning
-    const h = S.health || {};
-    if (!prefs.langChosen && FR() && h.claude === null && !h.apiKey) { prefs.lang = 'en'; applyLang(); }
+  loadHealth().then(() => {
     if (TRL()) { fetch('/api/warm?lang=' + TLANG()).catch(() => {}); prefetchTr(S.idx); } callNote();
   });
   if (Q.get('lang')) { langKeep = prefs.lang; await setLang(Q.get('lang'), false); }

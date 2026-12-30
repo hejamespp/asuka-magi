@@ -2,6 +2,8 @@
 // and flaky cart tests. No real project data. Same shape as what server.js builds from real transcripts.
 // `fr` holds the French version of spoken lines, so the demo needs no translation service.
 // It also shows the other screens an agent can share: the lead's plan, a task board, a test run, a diff, a web search and a page in Claude Preview, whose screenshot is drawn below (PICTURE).
+const localization = require('./demo-locales.cjs');
+
 module.exports = function demoTimeline() {
   const start = Date.now() - 8 * 60 * 1000;
   let now = start, n = 0;
@@ -13,8 +15,9 @@ module.exports = function demoTimeline() {
     { id: 'iris', name: 'Iris', role: 'API error review', roleFr: 'Revue des erreurs API', type: 'general-purpose' },
     { id: 'hugo', name: 'Lena', role: 'Retry logic check', roleFr: 'Vérif. de la logique de retry', type: 'general-purpose' },
   ];
+  agents.forEach((a) => { if (localization.role[a.role]) a.roleL10n = localization.role[a.role]; });
   const cat = (lines) => lines.map((l, i) => String(i + 1).padStart(6) + '\t' + l).join('\n');
-  const ev = (gap, e) => { now += gap; events.push({ ts: now, ...e }); return now; };
+  const ev = (gap, e) => { now += gap; if (localization.text[e.text]) e.textL10n = localization.text[e.text]; events.push({ ts: now, ...e }); return now; };
   const tok = (agent) => { const k = ++n; events.push({ ts: now - 5, agent, kind: 'usage', u: { i: 4 + (k % 7), o: 90 + ((k * 37) % 420), r: 16000 + k * 1100, w: k % 5 === 0 ? 2400 : 0 }, model: 'demo' }); };   // made-up numbers, same shape as real ones
   const user = (text, fr) => ev(0, { agent: 'user', kind: 'user', text, fr });
   const say = (agent, text, fr, gap = 2600) => { const t = ev(gap, { agent, kind: 'say', text, fr }); tok(agent); return t; };

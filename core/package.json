@@ -23,6 +23,7 @@
     "supertonic-worker.js",
     "zh-g2p.js",
     "demo.js",
+    "demo-locales.cjs",
     "public",
     "examples",
     "media",

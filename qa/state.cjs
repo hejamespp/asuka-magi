@@ -1,7 +1,7 @@
 
 const fs=require('node:fs'),{chromium}=require('playwright'),a=require('node:assert/strict');
 (async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--disable-background-networking','--disable-extensions']});
+ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--disable-background-networking','--disable-extensions']});
  try{
  const p=await b.newPage({viewport:{width:1050,height:760},serviceWorkers:'block'});
  p.setDefaultTimeout(6000);

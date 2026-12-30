@@ -2,8 +2,9 @@
 (() => {
  'use strict';
  const A=window.AsukaArt, cats=['hats','outfits','acc','props','scenes'];
- const labels={hats:'帽子',outfits:'衣服',acc:'配饰',props:'桌面摆件',scenes:'通话场景'};
- const faces={normal:'待机',work:'打字',talk:'说话',angry:'生气',tsun:'傲娇',tilt:'歪头',nap:'趴睡',happy:'开心',wink:'眨眼'};
+ const translated=(keys,prefix)=>Object.defineProperties({},Object.fromEntries(keys.map(key=>[key,{enumerable:true,get:()=>window.MagiI18n.t('avatar.'+prefix+'.'+key)}])));
+ const labels=translated(cats,'category');
+ const faces=translated(['normal','work','talk','angry','tsun','tilt','nap','happy','wink'],'face');
  const url = k=>window.AKfiles?.[k] || `/asuka/art/${k}.webp`;
  const hash=s=>{let x=2166136261;for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619);x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;return x>>>0};
  const lookup=(c,id)=>A[c].find(x=>x.id===id)||A[c][0];
@@ -45,10 +46,10 @@
  const wear=(c,k)=>`<use data-part="${c}" href="#${kitId(c,k[c])}"/>`;
  const picture=(k,att='')=>`<use href="#ak-art-${k}" ${att}/>`;
  const clip=(id,cont,cl='')=>`<g clip-path="url(#ak-${id})" class="${cl}"${cl.includes('cimg-talk')?' style="display:none"':''}>${cont}</g>`;
- function render(k,id='',title='明日香'){
+ function render(k,id='',title=window.MagiI18n.t('avatar.name')){
   prepare();
   const seed=hash(id),scene=lookup("scenes",k.scenes);
-  return `<svg class="ak-rig" data-scene="${scene.id}" viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid slice" role="img" aria-label="明日香" data-mood="normal" style="--ak-d:-${seed%4037}ms;--ak-b:${3850+seed%1372}ms;--ak-e:${3600+seed%3093}ms">
+  return `<svg class="ak-rig" data-scene="${scene.id}" viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${window.MagiI18n.t('avatar.name')}" data-mood="normal" style="--ak-d:-${seed%4037}ms;--ak-b:${3850+seed%1372}ms;--ak-e:${3600+seed%3093}ms">
    <g class="ak-background">
     ${wear('scenes',k)}
     <g class="ak-weather"><use href="#ak-fx-${scene.id}"/></g>

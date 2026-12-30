@@ -290,3 +290,16 @@
   #ak-wardrobe.magi-bay .bay-frame {position:relative}
   #ak-wardrobe.magi-bay .ak-columns {scroll-padding-top:10px}
 }
+
+/* Longer localized equipment names may wrap; keep the silhouette and all
+   words visible (including at the original compact dialog breakpoints). */
+html:is(:lang(en),:lang(ja)) #ak-wardrobe.magi-bay :is(.ak-actions,.ak-choices) button[data-val] {white-space:normal;overflow-wrap:anywhere;letter-spacing:0}
+html:is(:lang(en),:lang(ja)) #ak-wardrobe.magi-bay :is(.ak-actions,[data-cat]:not([data-cat=scenes]) .ak-choices) button[data-val] {height:auto;min-height:35px;padding-block:5px}
+html:is(:lang(en),:lang(ja)) #ak-wardrobe.magi-bay .ak-subheading {letter-spacing:0;flex-wrap:wrap;gap:4px 7px}
+html:is(:lang(en),:lang(ja)) #ak-wardrobe.magi-bay .ak-subheading .bay-stamp {min-width:35px}
+html:is(:lang(en),:lang(ja)) #ak-wardrobe.magi-bay .ak-panel-bottom button {white-space:normal;line-height:1.1;min-height:36px;height:auto;padding-block:5px;letter-spacing:0}
+@media(max-width:600px){
+  html:is(:lang(en),:lang(ja)) #ak-wardrobe.magi-bay .ak-actions {grid-template-columns:repeat(3,minmax(0,1fr))}
+  html:is(:lang(en),:lang(ja)) #ak-wardrobe.magi-bay .ak-hdr h2 {white-space:normal;line-height:1.15;flex-shrink:1}
+  html:is(:lang(en),:lang(ja)) #ak-wardrobe.magi-bay .ak-panel-bottom {flex-wrap:wrap}
+}

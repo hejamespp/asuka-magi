@@ -17,7 +17,7 @@
   const heart = (x,y,k,f,s,w=2.2) => at(x,y,p('M0 -6C-10 -20 -23 -6 -9 5L0 12L9 5C23 -6 10 -20 0 -6Z',f,s,w),0,k);
   const flower = (x,y,k,f,s) => at(x,y,p('M-6 -8C-5 -21 6 -21 6 -8C18 -12 22 -1 10 3C18 13 7 20 0 9C-7 20 -18 13 -10 3C-22 -1 -18 -12 -6 -8Z',f,s,1.9)+c(0,0,4.7,'#ffc143',s,1.5),0,k);
   function item(id,label,paint,place='translate(499.5 500)',kind='cloth'){
-    return {id,label,svg(uid){
+    return {id,get label(){return window.MagiI18n.t(label)},svg(uid){
       const defs=[];
       const g=(...stops)=>{
         const name=`${uid}_${kind}_${id}_${defs.length}`;
@@ -28,15 +28,15 @@
       return `<g transform="${place}" stroke-linecap="round" stroke-linejoin="round"><defs>${defs.join('')}</defs>${drawing}</g>`;
     }};
   }
-  const blank = label => ({id:'none',label,svg:()=>''});
+  const blank = label => ({id:'none',get label(){return window.MagiI18n.t(label)},svg:()=>''});
   const base = (f,s=ink) =>
     pair(p('M-65 14Q-50 -2 -23 7Q-32 10 -29 22L-47 39Z',f,s,2))
     +p('M-165 162L-159 89Q-151 48 -126 33Q-111 26 -96 23Q-67 15 -44 3Q-16 31 0 32Q16 31 44 3Q67 15 96 23Q111 26 126 33Q151 48 159 89L165 162Z',f,s,3.2);
   const dart = color => pair(p('M96 147L103 54L127 147ZM74 149L92 102L89 149Z',color));
   const under = (f,s=ink) => p('M-46 6Q-21 28 0 27Q21 28 46 6L63 62L40 145H-40L-63 62Z',f,s);
-  const outfits=[blank('原版校服')];
+  const outfits=[blank('avatar.item.uniform')];
 
-  outfits.push(item('mint','薄荷连帽衫',g=>{
+  outfits.push(item('mint','avatar.item.outfit.mint',g=>{
     const cloth=g('#a7f9d5','#5ed7ba','#2a9c98'),rim=g('#edfff3','#afe8d1'),sh='#1c5658';
     return base(cloth,sh)+dart('#1c71615e')+under('#f5fff3',sh)
       +pair(p('M-20 91C-74 84 -118 55 -119 35L-66 26L0 81L0 151L-28 151Z','#21797759')
@@ -53,7 +53,7 @@
       +line('M-5 78V79M5 78V79',sh,2.5);
   }));
 
-  outfits.push(item('sailor','海风水手服',g=>{
+  outfits.push(item('sailor','avatar.item.outfit.sailor',g=>{
     const navy=g('#394674','#1d2850'),gold=g('#ffe993','#f9aa2c','#e47421');
     return base(g('#fffdf5','#dce7ff'))+dart('#8ba4d75d')
       +pair(p('M-128 35L-39 4Q-26 28 0 78L0 106Q-76 85 -128 35Z',navy,ink,2.7)
@@ -67,7 +67,7 @@
   }));
 
 
-  outfits.push(item('plaid','格纹围巾',g=>{
+  outfits.push(item('plaid','avatar.item.outfit.plaid',g=>{
     const wool=g('#fffce7','#e1bb9a'),red=g('#ff7670','#cf3049','#a71b42'),thread='#ffd18f';
     return base(wool)+dart('#a8706757')
       +pair(p('M-63 52L-91 76L-49 137H-10L-36 70Z','#ffeccb','#84504c',2.5)
@@ -85,7 +85,7 @@
       +pearl(0,106,10);
   }));
 
-  outfits.push(item('tweed','小侦探风衣',g=>{
+  outfits.push(item('tweed','avatar.item.outfit.tweed',g=>{
     const ochre=g('#fdd385','#e3a355','#aa613a'),seam='#713b32';
     return base(ochre)+dart('#7c342c44')+under('#fffbef')
       +pair(p('M-38 4L0 32L-25 60L-63 23Z','#fffbea',ink,2)
@@ -100,7 +100,7 @@
       +pearl(65,53,13)+p('M58 52L65 44L72 52L65 62Z','#fff1b5',seam,1.8);
   }));
 
-  outfits.push(item('rose','莓果洋装',g=>{
+  outfits.push(item('rose','avatar.item.outfit.rose',g=>{
     const pink=g('#ffb3cb','#eb6699','#bc3568'),milk=g('#fffdf4','#fce2df'),s='#782e4d';
     return base(pink,s)
       +pair(p('M-68 27Q-128 12 -150 63Q-171 98 -131 119L-88 129Q-99 72 -68 27Z',pink,s,2.7)
@@ -115,7 +115,7 @@
       +heart(0,65,1.45,'#ffcb5d',s)+heart(0,64,.96,'#e32b55','#a13753')+e(-5,59,3.6,2.4,'#fff6ca');
   }));
   
-  outfits.push(item('luna','星月斗篷',g=>{
+  outfits.push(item('luna','avatar.item.outfit.luna',g=>{
     const purple=g('#8563bf','#573484','#372357'),gold=g('#fffab4','#ffbf4e'),s='#3f244d';
     return base(purple,s)+under('#d09ff5',s)
       +pair(p('M-96 18Q-108 2 -81 6Q-20 31 0 53V64Q-28 116 -141 142L-151 49Q-132 28 -96 18Z',purple,s,3.1)
@@ -129,7 +129,7 @@
       +spark(8,56,9,'#ffdf7b');
   }));
 
-  outfits.push(item('varsity','棒球外套',g=>{
+  outfits.push(item('varsity','avatar.item.outfit.varsity',g=>{
     const blue=g('#759aff','#386ad3','#294581'),s='#2c3056',trim='#ffcf60';
     return base(blue,s)+under('#fff6db',s)
       +pair(p('M-162 108Q-155 43 -110 30Q-79 71 -88 139L-158 156Z','#fff8df',s)
@@ -144,7 +144,7 @@
   }));
 
 
-  outfits.push(item('plum','迎春小袄',g=>{
+  outfits.push(item('plum','avatar.item.outfit.plum',g=>{
     const red=g('#ff715e','#dd2a39','#9c1b39'),s='#781c32',gold='#ffd886';
     const knot=y=>at(0,y,pair(p('M0 0Q-21 -15 -28 -5Q-33 8 -14 3Z',gold,s,1.9))+pearl(0,0,6));
     return base(red,s)+dart('#79162d62')
@@ -156,7 +156,7 @@
       +pair(spark(-40,48,6,gold)+spark(-65,85,10,gold));
   }));
 
-  outfits.push(item('daisy','小雏菊背带裤',g=>{
+  outfits.push(item('daisy','avatar.item.outfit.daisy',g=>{
     const yellow=g('#fffdb5','#ffce5f','#e98e34'),s='#2c423c',teal=g('#358d8e','#1a6166');
     return base(yellow,s)+dart('#b7733166')
       +line('M-114 54Q-4 80 114 54M-71 31Q-6 49 71 31','#fff6ce',9)
@@ -169,7 +169,7 @@
       +flower(0,98,1.17,'#ffffdf','#244444');
   }));
 
-  outfits.push(item('track','赤焰运动服',g=>{
+  outfits.push(item('track','avatar.item.outfit.track',g=>{
     const red=g('#ff6557','#ed2634','#9f1031'),s='#2f1c2c',navy=g('#3e4963','#182039');
     return base(red,s)+dart('#981b3966')+under(navy,s)
       +pair(p('M-6 66L-72 19L-57 5L-6 19Z',red,s)
@@ -182,14 +182,14 @@
       +p('M-7 22H7L5 42L-5 42Z','#ffde62',s,2);
   }));
 
-  const props=[blank('无')];
+  const props=[blank('avatar.item.none')];
   const prop=(id,label,draw,place='translate(98 589) rotate(3)')=>props.push(item(id,label,draw,place,'prop'));
   const shadow=e(2,0,73,8,'#782b423e');
   const eyes=(inkColor=ink)=>pair(e(-21,-43,5,7,inkColor)+c(-22,-45,1.7,'#fff')+e(-31,-31,7,3.3,'#ff9896'));
   const smile=line('M-9 -33Q-4 -26 0 -33Q4 -26 9 -33',ink,3.2);
   const paws=pair(e(-27,-5,14,9,'#fffcf1',ink,3)+line('M-31 -6V-1M-24 -6V-1','#bf9276',1.7));
   
-  prop('cat','橘猫',g=>{
+  prop('cat','avatar.item.prop.cat',g=>{
     const sand=g('#ffc56e','#e77a36');
     return shadow+p('M-48 -53L-51 -88Q-49 -99 -40 -94L-18 -79Q0 -84 18 -79L40 -94Q49 -99 51 -88L48 -53Q71 -6 1 0Q-71 -6 -48 -53Z',sand,ink,3.8)
       +pair(p('M-43 -63L-44 -87L-28 -75Z','#fd9397',ink,1.9)+line('M-43 -36L-61 -41M-43 -30L-59 -27',ink))
@@ -198,7 +198,7 @@
       +eyes()+smile+paws;
   });
 
-  prop('plant','小绿植',g=>{
+  prop('plant','avatar.item.prop.plant',g=>{
     const green=g('#c3ed7a','#58b879','#198563'),s='#245544';
     return shadow
       +p('M0 -42Q-57 -52 -64 -95Q-18 -100 -7 -71Q-26 -111 6 -129Q31 -104 15 -69Q29 -100 68 -95Q60 -56 0 -42Z',green,s,3.6)
@@ -208,7 +208,7 @@
       +heart(0,-17,.88,'#ed6c6d','#a43b4a');
   });
 
-  prop('duck','小黄鸭',g=>{
+  prop('duck','avatar.item.prop.duck',g=>{
     const yellow=g('#fff599','#ffcb32','#ed8619'),s='#77382c';
     return shadow+p('M-39 -52C-56 -78 -29 -104 1 -96Q23 -90 24 -61Q37 -44 59 -63Q72 -1 12 0Q-60 6 -48 -40Z',yellow,s,3.6)
       +p('M-44 -67Q-48 -64 -60 -65Q-70 -62 -63 -54Q-54 -41 -30 -49Q-19 -61 -44 -67Z','#fe8642',s,3)
@@ -217,13 +217,13 @@
       +gloss('M-32 -83Q-22 -93 -6 -89',4);
   });
 
-  prop('rabbit','草莓兔',g=>{
+  prop('rabbit','avatar.item.prop.rabbit',g=>{
     const pink=g('#fffcf9','#f9b4c7');
     return shadow+pair(p('M-32 -59C-67 -132 -15 -164 -9 -64Z',pink,ink,3.7)+e(-25,-90,6,20,'#f48799'))
       +e(0,-40,51,40,pink,ink,3.8)+eyes()+e(0,-32,5,4,ink)+line('M0 -31V-25M-6 -23Q0 -21 0 -26Q2 -21 7 -23',ink,2.2)+paws+flower(32,-72,1,'#ff6481','#78223d');
   });
 
-  prop('pencils','彩铅筒',g=>{
+  prop('pencils','avatar.item.prop.pencils',g=>{
     const cyan=g('#d6f3ff','#5ec4d4');
     const pen=(x,r,f)=>at(x,-28,p('M-8 0V-79L0 -95L8 -79V0Z',f,ink,3)+p('M-7 -79L0 -93L7 -79Q0 -76 -7 -79Z','#ffe7bf')+p('M-4 -86L0 -93L4 -86Z',f)+gloss('M-3 -73V-23',2.8),r);
     return shadow+pen(-15,-19,'#ed6860')+pen(-4,-6,'#ffe16c')+pen(1,9,'#56bc87')+pen(17,21,'#ae80ea')
@@ -231,7 +231,7 @@
       +line('M-43 -57H43M-36 -12H36','#fcf8d5',4)+spark(0,-34,19,'#fffce2');
   });
 
-  prop('bear','拿铁小熊',g=>{
+  prop('bear','avatar.item.prop.bear',g=>{
     const brown=g('#fbc573','#cd8252');
     return shadow+pair(c(36,-69,19,brown,ink,3.4)+c(36,-69,10,'#ffd8a7'))
       +e(0,-40,51,42,brown,ink,3.4)+eyes()+e(0,-30,16,13,'#fff0cc')+e(0,-36,6.5,4,ink)+smile+paws;
