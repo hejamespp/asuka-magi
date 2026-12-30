@@ -79,7 +79,7 @@ async function smoke(dir) {
     for (const [,route] of html.matchAll(/(?:src|href)="(\/asuka\/[^"]+\.(?:js|css))"/g)) {
       assert.ok((await (await get(route)).text()).trim().length, route);
     }
-    for (const name of ['school','smile','angry','nap','tsun','scene-school','scene-nerv']) {
+    for (const name of ['gendo','school','smile','angry','nap','tsun','scene-school','scene-nerv']) {
       const image = await get('/asuka/art/' + name + '.webp');
       assert.equal(image.headers.get('content-type'), 'image/webp');
       assert.equal(Buffer.from(await image.arrayBuffer()).toString('ascii',8,12), 'WEBP');

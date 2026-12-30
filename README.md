@@ -17,13 +17,17 @@
 ## 给 Standup 换了什么
 
 - **明日香主题的监考室**：每张卡片是一位明日香，代表一个 Codex 会话。角色会根据近期活动和等待时间改变表情与动作。
+- **碇司令坐镇通话窗口**。通话中的「你」和共享画面的小窗默认用 Q 版碇源堂头像。已经指定的自定义头像会保留。
+- **空闲自动关灯**。会话结束后，明日香的房间逐渐变暗。新任务开始时恢复照明，待确认和等待子代理的画面保持亮灯。
 - **每位香香都能单独换装**：点卡片上的衣服图标，自由搭配服装、配饰和六种背景场景。
 - **随时试试不同造型**：在设置中打开「六路场景演练」，不用运行 Codex，也能体验不同场景。页面截图都是演练数据。
 
 保留 Agent Standup 的实用能力：多会话状态筛选、近期活动与子代理查看、通话、关系图以及会话列表。桌面版负责查看本机记录，不替你操控 Codex。
 
 <details>
-<summary>看看装备库</summary>
+<summary>看看通话和装备库</summary>
+
+![碇司令和明日香通话演示](docs/call.png)
 
 ![明日香装备库与场景选择，使用模拟会话](docs/gear.png)
 
@@ -33,16 +37,25 @@
 
 从 [GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest) 下载。两个安装包均自带运行时，日常使用无需额外安装 Node.js。
 
-| 平台 | v1.0.0 安装包 | 安装方式 |
+| 平台 | v1.0.2 安装包 | 安装方式 |
 | --- | --- | --- |
-| **Windows x64** | [下载 .exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.0/ASUKA-MAGI-Setup-1.0.0-x64.exe) | 双击安装到当前用户，从桌面或开始菜单启动。 |
-| **Ubuntu / Debian amd64** | [下载 .deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.0/asuka-magi_1.0.0_amd64.deb) | 在下载目录运行下方的命令，从应用菜单启动。 |
+| **Windows x64** | [下载 .exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/ASUKA-MAGI-Setup-1.0.2-x64.exe) | 双击后点「下一步」，在「选择安装位置」中点「浏览」或输入路径，再点「安装」。 |
+| **Ubuntu / Debian amd64** | [下载 .deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/asuka-magi_1.0.2_amd64.deb) | 在下载目录运行下方的命令，从应用菜单启动。 |
 
 ```sh
-sudo apt install ./asuka-magi_1.0.0_amd64.deb
+sudo apt install ./asuka-magi_1.0.2_amd64.deb
 ```
 
-安装包未签名，系统可能提示无法验证发布者。可用 Windows PowerShell 的 `Get-FileHash` 或 Linux 的 `sha256sum` 核对发布页的 [SHA256SUMS.txt](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.0/SHA256SUMS.txt)。
+Windows 版按当前用户安装。可以选择有写入权限的空文件夹或原安装目录，默认使用 `%LOCALAPPDATA%\Programs\ASUKA MAGI`。升级时会记住原位置。改选新目录时，请先关闭应用。安装器会先写入新版本，再卸载旧位置的程序，保留设置和衣柜。
+
+<details>
+<summary>查看 Windows 安装目录选择页</summary>
+
+![选择安装位置，使用 Wine 截图](docs/windows-folder.png)
+
+</details>
+
+安装包未签名，系统可能提示无法验证发布者。可用 Windows PowerShell 的 `Get-FileHash` 或 Linux 的 `sha256sum` 核对发布页的 [SHA256SUMS.txt](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/SHA256SUMS.txt)。
 
 ### 第一次打开
 
@@ -73,7 +86,7 @@ npm run dist
 
 构建脚本下载 Electron 45.8.2 的两个 x64 运行时并核对 SHA-256，安装包输出到 `dist/`。可用 `ELECTRON_MIRROR` 指向同版本的镜像目录。
 
-开发时，运行 `MAGI_DEMO=1 npm start`，在本机 14749 端口启动空数据开发环境。浏览器测试另需 Playwright 和 Google Chrome，可运行 `node qa/bay.cjs`、`node qa/ui.cjs`、`node qa/scenes.cjs`、`node qa/state.cjs`。仓库所有者也可在 Actions 手动运行 **Verify Windows release**，验证 v1.0.0 安装包的校验值、安装、模拟模式启动和卸载。
+开发时，运行 `MAGI_DEMO=1 npm start`，在本机 14749 端口启动空数据开发环境。浏览器测试另需 Playwright 和 Google Chrome，可运行 `node qa/bay.cjs`、`node qa/ui.cjs`、`node qa/scenes.cjs`、`node qa/state.cjs`、`node qa/lights.cjs` 和 `node qa/commander.cjs`。仓库所有者也可在 Actions 手动运行 **Verify Windows release**，验证 v1.0.2 安装包的校验值、默认安装、自选目录迁移、覆盖安装、模拟会话启动和卸载。
 
 - [`desktop/`](desktop/)：Electron 桌面窗口与本地服务。
 - [`core/`](core/)：会话读取、活动解析和界面；角色与场景在 [`core/public/asuka/`](core/public/asuka/)。
@@ -91,6 +104,6 @@ npm run dist
 
 **A fan-made Asuka makeover for Agent Standup.** I love how useful [Agent Standup](https://github.com/Atoll92/agent-standup) is for monitoring multiple sessions, but the default look was not quite my style. ASUKA MAGI keeps its session-monitoring core and reimagines the visual experience for a Codex-focused desktop edition.
 
-One Asuka per Codex session: each reacts to session activity, and you can customize her outfits, accessories and backdrops. The original monitoring capabilities remain at the heart of it.
+One Asuka per Codex session: each reacts to session activity, and you can customize her outfits, accessories and backdrops. Your call tile uses a chibi Commander Ikari portrait by default. The Windows installer remembers your preferred installation folder.
 
 [Download from GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest): Windows x64 (`.exe`) or Debian/Ubuntu amd64 (`.deb`). Node.js is not required to run the packaged app. The installers are unsigned; compare their SHA-256 hashes with `SHA256SUMS.txt` on the release page. Open **Settings → 六路场景演练** to try it with simulated sessions. The current interface is in Chinese. Upstream attribution and artwork terms are in [`NOTICE.md`](NOTICE.md).

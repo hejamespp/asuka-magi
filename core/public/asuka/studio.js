@@ -160,7 +160,13 @@
   const b=document.createElement('button');b.className='ak-dress';b.type='button';b.innerHTML=glyph('dress',17);b.title=title;b.setAttribute('aria-label',title);
   return b;
  }
+ // Share the same still portrait across the call, presenter thumbnail and canvas.
+ function portrait(p){
+  return p.id==='user'&&!p.custom?'/asuka/art/gendo.webp':'';
+ }
  function avatar(p,st,uid){
+  const src=portrait(p);
+  if(src)return `<svg class="ak-commander" viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice" role="img" aria-label="碇司令"><image href="${src}" width="100" height="75"/></svg>`;
   if(st||p.id==='user'||!enabled()||!S.cur||!S.agents[p.id]||!(/^(?:t|c|ak)/.test(uid))||/^cp\d+_/.test(uid))return '';
   const k=keyOf(S.cur,p.id);return A.render(profile(k).kit,k);
  }
@@ -445,6 +451,6 @@
   watched.forEach(m=>detach(m.svg));watched.clear();
   for(const [k,t] of badUntil)if(t<Date.now())badUntil.delete(k);
  }
- window.AsukaStudio={boot,equip,event,avatar,mounted,cleanup,view,results,updateCall,ingest,emotion,enabled,profile,keyOf,edit};
+ window.AsukaStudio={boot,equip,event,avatar,portrait,mounted,cleanup,view,results,updateCall,ingest,emotion,enabled,profile,keyOf,edit};
 
 })();

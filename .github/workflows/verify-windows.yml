@@ -12,17 +12,17 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 12
     env:
-      INSTALLER: ASUKA-MAGI-Setup-1.0.1-x64.exe
+      INSTALLER: ASUKA-MAGI-Setup-1.0.2-x64.exe
     defaults:
       run:
         shell: pwsh
     steps:
-      - name: Download and verify v1.0.1 from this repository
+      - name: Download and verify v1.0.2 from this repository
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release download v1.0.1 --repo $env:GITHUB_REPOSITORY --dir $env:RUNNER_TEMP --pattern $env:INSTALLER --pattern SHA256SUMS.txt
+          gh release download v1.0.2 --repo $env:GITHUB_REPOSITORY --dir $env:RUNNER_TEMP --pattern $env:INSTALLER --pattern SHA256SUMS.txt
           if ($LASTEXITCODE -ne 0) { throw 'Release download failed' }
           $sums = Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt'
           $pattern = '^([0-9a-fA-F]{64})\s+\*?(?:\./)?(?:dist/)?' + [regex]::Escape($env:INSTALLER) + '\s*$'
@@ -33,18 +33,21 @@ jobs:
           if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
           Write-Host "Verified SHA-256 $actual"
 
-      - name: Install, launch with a synthetic Codex session, close and uninstall
+      - name: Test directory selection, relocation, upgrade, desktop launch and uninstall
         run: |
           $ErrorActionPreference = 'Stop'
           $setup = Join-Path $env:RUNNER_TEMP $env:INSTALLER
-          $install = Join-Path $env:LOCALAPPDATA 'Programs\ASUKA MAGI'
+          $default = Join-Path $env:LOCALAPPDATA 'Programs\ASUKA MAGI'
+          $install = Join-Path $env:RUNNER_TEMP 'MAGI 测试\自选目录 ASUKA'
           $exe = Join-Path $install 'ASUKA MAGI.exe'
           $uninstaller = Join-Path $install 'Uninstall.exe'
           $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\io.github.hejamespp.asukamagi'
           $desktopLink = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'ASUKA MAGI.lnk'
           $menuLink = Join-Path ([Environment]::GetFolderPath('Programs')) 'ASUKA MAGI.lnk'
           $prefs = Join-Path $env:APPDATA 'asuka-magi\prefs.json'
-          if ((Test-Path $install) -or (Test-Path $prefs)) { throw 'Expected a clean hosted runner' }
+          if ((Test-Path $default) -or (Test-Path $install) -or (Test-Path $prefs)) { throw 'Expected a clean hosted runner' }
+          $previousExe = Join-Path $default 'ASUKA MAGI.exe'
+          $keep = Join-Path $install 'keep-me.txt'
 
           $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'magi-test-codex'
           $now = [DateTime]::UtcNow
@@ -62,7 +65,20 @@ jobs:
           $app = $null
           try {
             $installer = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
-            if ($installer.ExitCode -ne 0) { throw "Installer returned $($installer.ExitCode)" }
+            if ($installer.ExitCode -ne 0 -or !(Test-Path -LiteralPath $previousExe)) { throw 'Default installation failed' }
+            $previousKeep = Join-Path $default 'keep-earlier-file.txt'
+            Set-Content -LiteralPath $previousKeep -Value 'keep'
+            # NSIS takes the unquoted rest of the command line after /D= as the path.
+            $installer = Start-Process -FilePath $setup -ArgumentList "/S /D=$install" -Wait -PassThru
+            if ($installer.ExitCode -ne 0 -or !(Test-Path -LiteralPath $exe)) { throw 'Custom installation failed' }
+            if ((Test-Path -LiteralPath $previousExe) -or !(Test-Path -LiteralPath $previousKeep)) { throw 'Relocation left a duplicate or removed user files' }
+            Set-Content -LiteralPath $keep -Value 'keep'
+            $installer = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
+            if ($installer.ExitCode -ne 0 -or (Test-Path -LiteralPath $previousExe)) { throw 'Upgrade ignored the selected folder' }
+            $entry = Get-ItemProperty -LiteralPath $uninstallKey
+            if ($entry.InstallLocation -ne $install -or $entry.UninstallString -ne ('"' + $uninstaller + '"')) { throw 'Wrong registered install or uninstall location' }
+            if (!(Test-Path -LiteralPath (Join-Path $install 'resources\app\core\public\asuka\art\gendo.webp'))) { throw 'Missing commander portrait' }
+            Write-Host 'Verified default install, relocation to Unicode path with spaces, and repeat installation'
             foreach ($path in @($exe, $uninstaller, $desktopLink, $menuLink, $uninstallKey)) {
               if (!(Test-Path -LiteralPath $path)) { throw "Missing $path" }
             }
@@ -70,7 +86,7 @@ jobs:
             foreach ($link in @($desktopLink, $menuLink)) {
               if ($shell.CreateShortcut($link).TargetPath -ne $exe) { throw "Wrong shortcut target for $link" }
             }
-            if ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -ne '1.0.1') { throw 'Unexpected registry version' }
+            if ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -ne '1.0.2') { throw 'Unexpected registry version' }
             Write-Host 'Verified installation, shortcuts and uninstall registration'
 
             $app = Start-Process -FilePath $exe -WorkingDirectory $install -PassThru
@@ -105,5 +121,5 @@ jobs:
             $remaining = @($exe, $uninstaller, $desktopLink, $menuLink, $uninstallKey) | Where-Object { Test-Path -LiteralPath $_ }
           } until (!$remaining -or [DateTime]::UtcNow -ge $deadline)
           if ($remaining) { throw "Uninstall left registered files or shortcuts: $remaining" }
-          if (!(Test-Path -LiteralPath $prefs)) { throw 'Uninstall removed preferences' }
+          if (!(Test-Path -LiteralPath $prefs) -or !(Test-Path -LiteralPath $keep)) { throw 'Uninstall removed user files or preferences' }
           Write-Host 'Verified normal shutdown, silent uninstall and preserved preferences'
