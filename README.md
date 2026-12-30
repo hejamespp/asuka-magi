@@ -3,7 +3,7 @@
   <h1>ASUKA MAGI</h1>
   <p><strong>给 Agent Standup 换上明日香。</strong></p>
   <p>明日香主题改造 · Codex 本地会话监视 · 桌面版</p>
-  <p><strong>三语界面：简体中文 · English · 日本語</strong><br>main 源码版：右上角「设置 → 语言」即可切换；下方 v1.0.2 安装包不含此次更新。</p>
+  <p><strong>三语界面：简体中文 · English · 日本語</strong><br>右上角「设置 → 语言」即可切换。Windows / Linux 安装包均已支持。</p>
   <p><a href="https://github.com/hejamespp/asuka-magi/releases/latest"><strong>下载 Windows / Linux 版</strong></a> · <a href="#english">English</a> · <a href="docs/ja.md">日本語</a></p>
 </div>
 
@@ -39,13 +39,13 @@
 
 从 [GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest) 下载。两个安装包均自带运行时，日常使用无需额外安装 Node.js。
 
-| 平台 | v1.0.2 安装包 | 安装方式 |
+| 平台 | v1.0.3 安装包 | 安装方式 |
 | --- | --- | --- |
-| **Windows x64** | [下载 .exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/ASUKA-MAGI-Setup-1.0.2-x64.exe) | 双击后点「下一步」，在「选择安装位置」中点「浏览」或输入路径，再点「安装」。 |
-| **Ubuntu / Debian amd64** | [下载 .deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/asuka-magi_1.0.2_amd64.deb) | 在下载目录运行下方的命令，从应用菜单启动。 |
+| **Windows x64** | [下载 .exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/ASUKA-MAGI-Setup-1.0.3-x64.exe) | 双击后点「下一步」，在「选择安装位置」中点「浏览」或输入路径，再点「安装」。 |
+| **Ubuntu / Debian amd64** | [下载 .deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/asuka-magi_1.0.3_amd64.deb) | 在下载目录运行下方的命令，从应用菜单启动。 |
 
 ```sh
-sudo apt install ./asuka-magi_1.0.2_amd64.deb
+sudo apt install ./asuka-magi_1.0.3_amd64.deb
 ```
 
 Windows 版按当前用户安装。可以选择有写入权限的空文件夹或原安装目录，默认使用 `%LOCALAPPDATA%\Programs\ASUKA MAGI`。升级时会记住原位置。改选新目录时，请先关闭应用。安装器会先写入新版本，再卸载旧位置的程序，保留设置和衣柜。
@@ -57,11 +57,11 @@ Windows 版按当前用户安装。可以选择有写入权限的空文件夹或
 
 </details>
 
-安装包未签名，系统可能提示无法验证发布者。可用 Windows PowerShell 的 `Get-FileHash` 或 Linux 的 `sha256sum` 核对发布页的 [SHA256SUMS.txt](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/SHA256SUMS.txt)。
+安装包未签名，系统可能提示无法验证发布者。可用 Windows PowerShell 的 `Get-FileHash` 或 Linux 的 `sha256sum` 核对发布页的 [SHA256SUMS.txt](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/SHA256SUMS.txt)。
 
 ### 第一次打开
 
-**源码版的界面语言**：右上角 **设置 → 语言** 可选 **简体中文 / English / 日本語**，也可以跟随系统。更改即时生效，重启后保留。明日香的装备、模拟场景和内置演示有三套文案；真实会话标题、消息、命令和日志保持原文。本次更新在 main 源码中，上面的旧版 v1.0.2 安装包不包含这些改动。
+**界面语言**：右上角 **设置 → 语言** 可选 **简体中文 / English / 日本語**，也可以跟随系统。更改即时生效，重启后保留。明日香的装备、模拟场景和内置演示有三套文案；真实会话标题、消息、命令和日志保持原文。v1.0.3 安装包已包含这些改动。
 
 1. **先体验**：右上角设置 → **六路场景演练**。试试切换视图和给不同卡片换装。
 2. **看真实会话**：退出演练，回到「实时监考」。启动本机的 Codex 并发一条任务；应用从本地记录读取状态，显示可能略有延迟。
@@ -88,9 +88,9 @@ npm test
 npm run dist
 ```
 
-构建脚本下载 Electron 45.8.2 的两个 x64 运行时并核对 SHA-256，安装包输出到 `dist/`。可用 `ELECTRON_MIRROR` 指向同版本的镜像目录。
+构建脚本下载 Electron 45.8.2 的两个 x64 运行时并核对 SHA-256，安装包输出到 `dist/`。可用 `ELECTRON_MIRROR` 指向同版本的镜像目录。v1.0.3 的安装包在独立云主机本地构建；Windows 发行包使用 NSIS zlib 压缩，默认构建脚本使用 LZMA，安装逻辑相同。
 
-开发时，运行 `MAGI_DEMO=1 npm start`，在本机 14749 端口启动空数据开发环境。浏览器测试另需 Playwright 和 Google Chrome，可运行 `node qa/bay.cjs`、`node qa/ui.cjs`、`node qa/scenes.cjs`、`node qa/state.cjs`、`node qa/lights.cjs` 和 `node qa/commander.cjs`。仓库所有者也可在 Actions 手动运行 **Verify Windows release**，验证 v1.0.2 安装包的校验值、默认安装、自选目录迁移、覆盖安装、模拟会话启动和卸载。
+开发时，运行 `MAGI_DEMO=1 npm start`，在本机 14749 端口启动空数据开发环境。浏览器测试另需 Playwright 和 Google Chrome，可运行 `node qa/bay.cjs`、`node qa/ui.cjs`、`node qa/scenes.cjs`、`node qa/state.cjs`、`node qa/lights.cjs` 和 `node qa/commander.cjs`。
 
 - [`desktop/`](desktop/)：Electron 桌面窗口与本地服务。
 - [`core/`](core/)：会话读取、活动解析和界面；角色与场景在 [`core/public/asuka/`](core/public/asuka/)。
@@ -112,7 +112,7 @@ npm run dist
   <h1>ASUKA MAGI</h1>
   <p><strong>Give Agent Standup an Asuka makeover.</strong></p>
   <p>Asuka theme · Local Codex session monitoring · Desktop app</p>
-  <p><strong>Three interface languages: English · 日本語 · 简体中文</strong><br>On main, switch in Settings → Language. The v1.0.2 downloads below predate this update.</p>
+  <p><strong>Three interface languages: English · 日本語 · 简体中文</strong><br>Switch in Settings → Language on Windows and Linux.</p>
   <p><a href="https://github.com/hejamespp/asuka-magi/releases/latest"><strong>Download for Windows / Linux</strong></a> · <a href="README.md">中文</a> · <a href="docs/ja.md">日本語</a></p>
 </div>
 
@@ -148,13 +148,13 @@ The practical features of Agent Standup are still here: filtering multiple sessi
 
 Download from [GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest). Both installers include the required runtime, so you don't need to install Node.js separately to use the app.
 
-| Platform | v1.0.2 installer | How to install |
+| Platform | v1.0.3 installer | How to install |
 | --- | --- | --- |
-| **Windows x64** | [Download .exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/ASUKA-MAGI-Setup-1.0.2-x64.exe) | Double-click the installer, select Next, then browse for or enter your preferred installation folder and select Install. |
-| **Ubuntu / Debian amd64** | [Download .deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/asuka-magi_1.0.2_amd64.deb) | Run the command below from your download folder, then launch the app from your application menu. |
+| **Windows x64** | [Download .exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/ASUKA-MAGI-Setup-1.0.3-x64.exe) | Double-click the installer, select Next, then browse for or enter your preferred installation folder and select Install. |
+| **Ubuntu / Debian amd64** | [Download .deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/asuka-magi_1.0.3_amd64.deb) | Run the command below from your download folder, then launch the app from your application menu. |
 
 ```sh
-sudo apt install ./asuka-magi_1.0.2_amd64.deb
+sudo apt install ./asuka-magi_1.0.3_amd64.deb
 ```
 
 On Windows, the app is installed for the current user. Choose an empty folder you can write to or an existing installation folder. The default is `%LOCALAPPDATA%\Programs\ASUKA MAGI`. Upgrades remember the previous installation location. Close the app before choosing a new location: the installer installs the new version first, then removes the program at its old location, keeping your settings and wardrobe.
@@ -166,11 +166,11 @@ On Windows, the app is installed for the current user. Choose an empty folder yo
 
 </details>
 
-The installers are unsigned, so your operating system may warn that the publisher cannot be verified. Use Windows PowerShell's `Get-FileHash` or Linux's `sha256sum` to compare the installer hash against [SHA256SUMS.txt](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/SHA256SUMS.txt) on the release page.
+The installers are unsigned, so your operating system may warn that the publisher cannot be verified. Use Windows PowerShell's `Get-FileHash` or Linux's `sha256sum` to compare the installer hash against [SHA256SUMS.txt](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/SHA256SUMS.txt) on the release page.
 
 #### First launch
 
-**Interface language (source build):** Open **Settings → Language** and select **English**, **日本語** or **简体中文**, or keep the system default. Changes apply immediately and survive a restart. The theme, gear, six-channel simulation and built-in demo have their own localized text; your own session names, messages and terminal output stay as written. This applies to the current source on main, not to the older v1.0.2 installers linked above.
+**Interface language:** Open **Settings → Language** and select **English**, **日本語** or **简体中文**, or keep the system default. Changes apply immediately and survive a restart. The theme, gear, six-channel simulation and built-in demo have their own localized text; your own session names, messages and terminal output stay as written. The v1.0.3 installers include this update.
 
 1. **Try the demo first**: Open Settings in the upper-right corner and choose **Six-channel simulation**. Switch between views and customize individual cards.
 2. **Monitor real sessions**: Exit the demo and return to the live **Monitor**. Start Codex on your computer and send it a task. ASUKA MAGI reads status from local records, so updates may take a moment to appear.
@@ -197,9 +197,9 @@ npm test
 npm run dist
 ```
 
-The build script downloads both x64 Electron 45.8.2 runtimes and verifies their SHA-256 hashes. Installers are written to `dist/`. Set `ELECTRON_MIRROR` to use a mirror directory for the same Electron version.
+The build script downloads both x64 Electron 45.8.2 runtimes and verifies their SHA-256 hashes. Installers are written to `dist/`. Set `ELECTRON_MIRROR` to use a mirror directory for the same Electron version. The v1.0.3 installers were built on a standalone cloud machine. The Windows release uses NSIS zlib compression rather than the default LZMA, with identical installer logic.
 
-For development, run `MAGI_DEMO=1 npm start` to launch a local demo environment without real session records on port 14749. Browser tests also require Playwright and Google Chrome. Run `node qa/bay.cjs`, `node qa/ui.cjs`, `node qa/scenes.cjs`, `node qa/state.cjs`, `node qa/lights.cjs` and `node qa/commander.cjs`. For the interactive three-language regression, run `node qa/i18n-ui.cjs` with Playwright installed; set `CHROME` to your Chromium binary if needed. This test starts its own isolated worker. The repository owner can also manually run the **Verify Windows release** workflow in Actions to verify the v1.0.2 installer checksum, default installation, custom-folder migration, in-place upgrade, simulated-session launch and uninstallation.
+For development, run `MAGI_DEMO=1 npm start` to launch a local demo environment without real session records on port 14749. Browser tests also require Playwright and Google Chrome. Run `node qa/bay.cjs`, `node qa/ui.cjs`, `node qa/scenes.cjs`, `node qa/state.cjs`, `node qa/lights.cjs` and `node qa/commander.cjs`. For the interactive three-language regression, run `node qa/i18n-ui.cjs` with Playwright installed; set `CHROME` to your Chromium binary if needed. This test starts its own isolated worker.0.3 installer checksum, default installation, custom-folder migration, in-place upgrade, simulated-session launch and uninstallation.
 
 - [`desktop/`](desktop/): Electron desktop window and local service.
 - [`core/`](core/): Session reading, activity parsing and UI. Characters and scenes live in [`core/public/asuka/`](core/public/asuka/).

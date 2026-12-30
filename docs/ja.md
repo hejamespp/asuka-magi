@@ -2,7 +2,7 @@
 
 **Agent Standup にアスカを。** ローカルで動く Codex セッションを、アスカのいる監視室から見守るデスクトップアプリです。アスカの表情や部屋の明かりから、どのセッションが作業中で、どれが返事待ちなのかが分かります。
 
-**表示言語：日本語・English・简体中文**　右上の **設定 → 言語** で切り替えられます。初回はシステムの優先言語に従い、手動で選んだ言語は再起動後も保持します。3言語対応は **main ブランチのソース版** の機能です。下記の v1.0.2 配布版には、この変更は含まれていません。
+**表示言語：日本語・English・简体中文**　右上の **設定 → 言語** で切り替えられます。初回はシステムの優先言語に従い、手動で選んだ言語は再起動後も保持します。v1.0.3 の Windows / Linux 配布版でこの3言語に対応しました。
 
 [中文](../README.md) · [English](../README.md#english)
 
@@ -34,20 +34,20 @@
 
 ## 配布版のインストール
 
-[GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest) のインストーラーにはランタイムが同梱されています。配布版を使うだけなら Node.js のインストールは不要です。**日本語表示を今すぐ使いたい場合は、次の「ソースからビルド」を参照してください。**
+[GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest) のインストーラーにはランタイムが同梱されています。配布版を使うだけなら Node.js のインストールは不要です。**日本語表示は v1.0.3 の配布版から利用できます。**
 
-| OS | v1.0.2 の配布ファイル | インストール |
+| OS | v1.0.3 の配布ファイル | インストール |
 | --- | --- | --- |
-| Windows x64 | [.exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/ASUKA-MAGI-Setup-1.0.2-x64.exe) | インストーラーを開き、保存先を選んでインストールします。 |
-| Ubuntu / Debian amd64 | [.deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/asuka-magi_1.0.2_amd64.deb) | ダウンロード先で下記のコマンドを実行し、アプリ一覧から起動します。 |
+| Windows x64 | [.exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/ASUKA-MAGI-Setup-1.0.3-x64.exe) | インストーラーを開き、保存先を選んでインストールします。 |
+| Ubuntu / Debian amd64 | [.deb](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/asuka-magi_1.0.3_amd64.deb) | ダウンロード先で下記のコマンドを実行し、アプリ一覧から起動します。 |
 
 ```sh
-sudo apt install ./asuka-magi_1.0.2_amd64.deb
+sudo apt install ./asuka-magi_1.0.3_amd64.deb
 ```
 
 Windows では現在のユーザー向けにインストールします。既定の保存先は `%LOCALAPPDATA%\Programs\ASUKA MAGI` です。書き込み可能な空フォルダー、または既存のインストール先を選べます。場所を変更するときはアプリを終了してください。新しい場所へのインストール後に旧バージョンが削除され、設定や着せ替えは残ります。[保存先を選ぶ画面（Wine で撮影）](windows-folder.png)
 
-インストーラーに署名はありません。配布ファイルは Windows の `Get-FileHash` または Linux の `sha256sum` で確認し、[リリースに掲載された SHA-256](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.2/SHA256SUMS.txt) と照合できます。
+インストーラーに署名はありません。配布ファイルは Windows の `Get-FileHash` または Linux の `sha256sum` で確認し、[リリースに掲載された SHA-256](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/SHA256SUMS.txt) と照合できます。
 
 ## ローカルデータ
 
@@ -65,7 +65,7 @@ npm test
 npm run dist
 ```
 
-ビルド時に Electron 45.8.2 の Linux / Windows x64 ランタイムを取得し、SHA-256 を照合します。出力先は `dist/` です。同じバージョンのミラーを使う場合は `ELECTRON_MIRROR` を設定してください。
+ビルド時に Electron 45.8.2 の Linux / Windows x64 ランタイムを取得し、SHA-256 を照合します。出力先は `dist/` です。同じバージョンのミラーを使う場合は `ELECTRON_MIRROR` を設定してください。v1.0.3 の配布ファイルは専用クラウドマシンでビルドしました。Windows 版は既定の LZMA ではなく NSIS の zlib 圧縮を使用していますが、インストール処理は同じです。
 
 開発時は `MAGI_DEMO=1 npm start` で、実際の記録を使わずにローカルのポート 14749 で試せます。3言語のブラウザー回帰テストは、Playwright を用意して `node qa/i18n-ui.cjs` を実行します。必要に応じて `CHROME` で Chromium の実行ファイルを指定してください。このテストは独立したテスト用プロファイルとローカルサーバーを使用します。
 
