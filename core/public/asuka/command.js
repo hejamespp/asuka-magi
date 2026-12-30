@@ -26,6 +26,6 @@
   byId('ak-wall').querySelector('h2')?.setAttribute('aria-label','监考室');
   const mark=document.createElement('div');
   mark.className='m-about';
-  mark.innerHTML='<span>ASUKA MAGI</span> &nbsp; / &nbsp; VER. 1.0.0';
+  mark.innerHTML='<span>ASUKA MAGI</span> &nbsp; / &nbsp; VER. 1.0.1';
   byId('menu').append(mark);
 })();

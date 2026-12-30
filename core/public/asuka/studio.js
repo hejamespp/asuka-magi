@@ -107,7 +107,9 @@
    if(mood==='nap')typing=false;
    caption=(r.state==='waiting'?'等待子代理':fresh&&fNames[kind]||taskNames[task]||'处理中');
   }
-  return {mood,caption,typing,speak,state};
+  // A resting pose can also be a reaction to a task. Use activity for the lights.
+  const lightsOut=!busy&&!ask&&!speak&&!(r.subActive>0)&&['idle','turn','done'].includes(state);
+  return {mood,caption,typing,speak,state,lightsOut};
  }
  const OBS=new IntersectionObserver(entries=>{for(const e of entries)e.target.classList.toggle('ak-off',!e.isIntersecting)},{rootMargin:'90px'});
  const RO=new ResizeObserver(es=>{for(const e of es){const r=e.contentRect;e.target.classList.toggle('ak-wide',r.height>0&&r.width/r.height>1.5)}});
@@ -129,10 +131,12 @@
    if(error||status.contains('stalled'))return {mood:'angry',typing:working};
    if(status.contains('blocked')||status.contains('waiting'))return {mood:'tilt',typing:false};
    if(id==='main'&&cur&&!S.demo&&S.live){
-     const sig=emotion(cur);return {...sig,speak:false,mood:sig.mood==='talk'?'normal':sig.mood,typing:working&&sig.mood!=='nap'};
+     const sig=emotion(cur);
+     // The live tile can receive a new task before the next board refresh.
+     if(!working||!sig.lightsOut)return {...sig,speak:false,mood:sig.mood==='talk'?'normal':sig.mood,typing:working&&sig.mood!=='nap'};
    }
-   if(status.contains('done'))return {mood:'happy',typing:false};
-   if(!working)return {mood:(!S.demo&&now-(S.lastAct?.[id]||now)>300000)?'nap':'normal'};
+   if(status.contains('done'))return {mood:'happy',typing:false,lightsOut:true};
+   if(!working)return {mood:(!S.demo&&now-(S.lastAct?.[id]||now)>300000)?'nap':'normal',lightsOut:true};
    const who=S.agents[id], task=tasks.get(keyOf(S.cur,id))?.task||intent((S.act?.[id]||'')+' '+(who?.role||'')+' '+(who?.type||''));
    const mood=/search|grep|read|web|plan/i.test(name)?'tilt':/imagegen|draw/i.test(name)?'wink':taskFaces[task]||'normal';
    return {mood,typing:true};
@@ -142,13 +146,13 @@
   for(const [tile,meta] of watched){
     if(!tile.isConnected){detach(meta.svg);watched.delete(tile);continue}
     if(tile.style.display==='none')continue;
-    const a=actionFor(meta.id,tile);A.apply(meta.svg,a.mood,a.typing,false);
+    motion(meta.svg,actionFor(meta.id,tile));
     meta.svg.classList.toggle('ak-lid',!!prefs.customLaptop);
   }
   const cam=$('#pcam .ak-rig');
   if(cam&&S.present){
     const t=document.getElementById('t-'+S.present);
-    if(t){const q=actionFor(S.present,t);A.apply(cam,q.mood,q.typing)}
+    if(t)motion(cam,actionFor(S.present,t));
     cam.classList.toggle('ak-lid',!!prefs.customLaptop);
   }
  }
@@ -177,7 +181,7 @@
  const states={all:'全部',working:'进行中',blocked:'待确认',turn:'已回复',idle:'空闲',done:'已处理'}, priority=['blocked','working','turn','idle','done'];
  const timeStr=ms=>ms<8000?'刚刚':ms<60000?`${Math.floor(ms/1000)} 秒前`:ms<3600000?`${Math.floor(ms/60000)} 分钟前`:`${Math.floor(ms/3600000)} 小时前`;
  const put=(el,v)=>{if(el.textContent!==v)el.textContent=v};
- const motion=(svg,x)=>A.apply(svg,x.mood,x.typing,x.speak);
+ const motion=(svg,x)=>A.apply(svg,x.mood,x.typing,x.speak,x.lightsOut);
  const signatureText=kit=>cats.map(c=>A.lookup(c,kit[c]).label).filter(v=>v!=='无').join(' · ');
  function describeScene(c,kit){
    const s=A.lookup('scenes',kit.scenes);
@@ -238,7 +242,8 @@
  function fittingPose(){
   if(!openEdit)return;
   const {svg,live,mode}=openEdit;
-  if(mode==='auto')motion(svg,live());else A.apply(svg,mode,mode==='work',mode==='talk');
+  if(mode==='auto'){const a=live();A.apply(svg,a.mood,a.typing,a.speak)}
+  else A.apply(svg,mode,mode==='work',mode==='talk');
  }
  function showFitting(change=false){
   const {key,kit,svg,mode}=openEdit;

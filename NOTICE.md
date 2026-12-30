@@ -1,4 +1,4 @@
-# ASUKA MAGI 1.0.0
+# ASUKA MAGI 1.0.1
 
 An unofficial, fan-made local monitor. No affiliation with or endorsement by the original creators of Evangelion, OpenAI, or the upstream project is implied. The artwork and character designs are separate from the software license. The software in core/ is adapted from Agent Standup 1.56.0 by Arthur / Double Geste. Its original MIT license is reproduced in core/LICENSE and below.
 

@@ -12,17 +12,17 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 12
     env:
-      INSTALLER: ASUKA-MAGI-Setup-1.0.0-x64.exe
+      INSTALLER: ASUKA-MAGI-Setup-1.0.1-x64.exe
     defaults:
       run:
         shell: pwsh
     steps:
-      - name: Download and verify v1.0.0 from this repository
+      - name: Download and verify v1.0.1 from this repository
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release download v1.0.0 --repo $env:GITHUB_REPOSITORY --dir $env:RUNNER_TEMP --pattern $env:INSTALLER --pattern SHA256SUMS.txt
+          gh release download v1.0.1 --repo $env:GITHUB_REPOSITORY --dir $env:RUNNER_TEMP --pattern $env:INSTALLER --pattern SHA256SUMS.txt
           if ($LASTEXITCODE -ne 0) { throw 'Release download failed' }
           $sums = Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt'
           $pattern = '^([0-9a-fA-F]{64})\s+\*?(?:\./)?(?:dist/)?' + [regex]::Escape($env:INSTALLER) + '\s*$'
@@ -70,7 +70,7 @@ jobs:
             foreach ($link in @($desktopLink, $menuLink)) {
               if ($shell.CreateShortcut($link).TargetPath -ne $exe) { throw "Wrong shortcut target for $link" }
             }
-            if ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -ne '1.0.0') { throw 'Unexpected registry version' }
+            if ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -ne '1.0.1') { throw 'Unexpected registry version' }
             Write-Host 'Verified installation, shortcuts and uninstall registration'
 
             $app = Start-Process -FilePath $exe -WorkingDirectory $install -PassThru

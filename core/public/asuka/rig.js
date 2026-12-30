@@ -17,6 +17,11 @@
   const poses=['school','smile','nap','tsun','angry'];
   document.body.insertAdjacentHTML('beforeend',`<svg id="ak-library" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
   ${symbols}${A.effects}
+  <radialGradient id="ak-night" cx="50%" cy="74%" r="67%">
+   <stop stop-color="#40528b" stop-opacity=".32"/>
+   <stop offset=".52" stop-color="#13234e" stop-opacity=".56"/>
+   <stop offset="1" stop-color="#040b21" stop-opacity=".83"/>
+  </radialGradient>
   ${Object.keys(src).map(k=>`<image id="ak-art-${k}" href="${src[k]}" ${poses.includes(k)?'x="232.5" y="110" width="537.966" height="537.966"':'x="0" y="0" width="1000" height="750"'} />`).join('')}
   <clipPath id="ak-table"><rect y="620" width="1000" height="130"/></clipPath>
   <clipPath id="ak-l"><rect width="500" height="750"/></clipPath>
@@ -49,6 +54,7 @@
     <g class="ak-weather"><use href="#ak-fx-${scene.id}"/></g>
     ${wear('props',k)}
    </g>
+   <rect class="ak-shade" width="1000" height="750" fill="#040a20" fill-opacity=".42"/>
    <g class="ak-world">
     <g class="ak-breath">
      <g class="ak-body">${clip('torso',picture('school'))}${wear('outfits',k)}</g>
@@ -61,7 +67,9 @@
     <g class="ak-laptop">${picture('lead-desk')}</g>
    </g>
    ${clip('table','<use class="ak-desk" href="#ak-scenes-'+scene.id+'"/>')}
-   <g class="ak-sleep"><use href="#ak-fold"/><g class="ak-zzz" fill="#566092" stroke="#fff" stroke-width="11" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="900"><text x="700" y="387" font-size="44">z</text><text x="746" y="337" font-size="58">z</text><text x="804" y="271" font-size="73">Z</text></g></g>
+   <g class="ak-sleep"><use href="#ak-fold"/></g>
+   <rect class="ak-shade" width="1000" height="750" fill="url(#ak-night)"/>
+   <g class="ak-sleep"><g class="ak-zzz" fill="#566092" stroke="#fff" stroke-width="11" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="900"><text x="700" y="387" font-size="44">z</text><text x="746" y="337" font-size="58">z</text><text x="804" y="271" font-size="73">Z</text></g></g>
    <g class="ak-pop ak-fury"><path d="M744 230Q747 257 719 257M772 227Q769 255 797 254M719 281Q746 279 746 308M797 281Q770 280 770 310" stroke="#fff4df" fill="none" stroke-width="26" stroke-linecap="round"/><path d="M744 230Q747 257 719 257M772 227Q769 255 797 254M719 281Q746 279 746 308M797 281Q770 280 770 310" stroke="#e93a3d" fill="none" stroke-width="14" stroke-linecap="round"/></g>
    <g class="ak-pop ak-question" transform="rotate(10 789 312)"><text x="755" y="313" font-weight="900" font-size="148" fill="#5566bf" stroke="#fff" stroke-width="18" paint-order="stroke" font-family="system-ui">?</text></g>
    <g class="ak-pop ak-shy" fill="#f95573" stroke="#fff3ec" stroke-width="6"><path d="M223 321C143 278 192 233 218 263C248 222 293 276 223 321Z"/><path d="M163 240C117 216 147 189 162 208C177 185 208 208 163 240Z"/></g>
@@ -76,8 +84,9 @@
   el.querySelector('.ak-weather use').setAttribute('href','#ak-fx-'+scene.id);
   for(const c of cats)el.querySelector(`[data-part="${c}"]`)?.setAttribute('href','#'+kitId(c,k[c]));
  }
- function apply(el,mood,typing=false,talking=false){
+ function apply(el,mood,typing=false,talking=false,lightsOut=false){
   if(!el)return;
+  el.classList.toggle('ak-night',lightsOut);
   if(el.dataset.mood!==mood){
     el.dataset.mood=mood;
     const img=({tsun:'tsun',angry:'angry',nap:'nap',happy:'smile'})[mood]||'school';

@@ -30,8 +30,12 @@
 .ak-rig[data-mood=nap] .ak-breath{animation-duration:4.9s}
 .ak-rig[data-mood=nap] .ak-hands{visibility:hidden}
 .ak-rig .ak-zzz{animation:akDream 3s ease-in-out var(--ak-d) infinite}
-.ak-rig .ak-background{transition:filter .55s}
-.ak-rig[data-mood=nap] .ak-background{filter:saturate(.82) brightness(.91)}
+/* Only shade the illustrated scene. The channel, controls and speech stay readable. */
+.ak-rig .ak-shade{opacity:0;transition:opacity .23s ease-out}
+.ak-rig.ak-night .ak-shade{opacity:1;transition-duration:.78s}
+.ak-rig.ak-night .ak-weather{animation-play-state:paused}
+.ak-rig.ak-night .ak-zzz{fill:#a4cfff;stroke:#1a2c57}
+.ak-rig.ak-night .ak-stars{opacity:.5}
 .ak-rig .ak-sleep{transform-origin:500px 620px}
 .ak-rig.ak-wide .ak-sleep{transform:scale(.826)}
 .ak-rig.ak-off *,.ak-rig.ak-pause *{animation-play-state:paused!important}
