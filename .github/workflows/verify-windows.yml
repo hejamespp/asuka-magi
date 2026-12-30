@@ -82,29 +82,30 @@ jobs:
             foreach ($path in @($exe, $uninstaller, $desktopLink, $menuLink, $uninstallKey)) {
               if (!(Test-Path -LiteralPath $path)) { throw "Missing $path" }
             }
+            if ($entry.DisplayVersion -ne '1.0.2') { throw 'Unexpected registry version' }
+            # Launch both links through Explorer's file association. A legacy link
+            # reader can return a short or lossy path for a Unicode destination.
             $shell = New-Object -ComObject WScript.Shell
             foreach ($link in @($desktopLink, $menuLink)) {
-              if ($shell.CreateShortcut($link).TargetPath -ne $exe) { throw "Wrong shortcut target for $link" }
+              Write-Host "Shortcut $link, WScript path '$($shell.CreateShortcut($link).TargetPath)', expected '$exe'"
+              Start-Process -FilePath $link
+              $deadline = [DateTime]::UtcNow.AddSeconds(60)
+              do {
+                Start-Sleep -Milliseconds 500
+                $app = Get-Process -Name 'ASUKA MAGI' -ErrorAction SilentlyContinue |
+                  Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero -and $_.MainWindowTitle -like '*ASUKA MAGI*' } |
+                  Select-Object -First 1
+                $ready = $app -and (Test-Path -LiteralPath $prefs)
+              } until ($ready -or [DateTime]::UtcNow -ge $deadline)
+              if (!$ready) { throw "Startup timed out using $link" }
+              if ($app.Path -ne $exe) { throw "Wrong process path '$($app.Path)' for $link, expected '$exe'" }
+              $settings = Get-Content -LiteralPath $prefs -Raw | ConvertFrom-Json
+              if (!$settings.view) { throw 'Preferences contain no selected view' }
+              Write-Host "Verified '$($app.Path)' window '$($app.MainWindowTitle)' and preferences, view '$($settings.view)'"
+              if (!$app.CloseMainWindow()) { throw 'Could not send the normal close request' }
+              if (!$app.WaitForExit(20000)) { throw 'Application did not close in time' }
+              if ($app.ExitCode -ne 0) { throw "Application returned $($app.ExitCode)" }
             }
-            if ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -ne '1.0.2') { throw 'Unexpected registry version' }
-            Write-Host 'Verified installation, shortcuts and uninstall registration'
-
-            $app = Start-Process -FilePath $exe -WorkingDirectory $install -PassThru
-            $deadline = [DateTime]::UtcNow.AddSeconds(90)
-            do {
-              Start-Sleep -Milliseconds 500
-              $app.Refresh()
-              if ($app.HasExited) { throw "ASUKA MAGI exited early with code $($app.ExitCode)" }
-              $hasWindow = $app.MainWindowHandle -ne [IntPtr]::Zero -and $app.MainWindowTitle -like '*ASUKA MAGI*'
-              $ready = $hasWindow -and (Test-Path -LiteralPath $prefs)
-            } until ($ready -or [DateTime]::UtcNow -ge $deadline)
-            if (!$ready) { throw "Startup timed out. Window found = $hasWindow. Preferences found = $(Test-Path -LiteralPath $prefs)" }
-            $settings = Get-Content -LiteralPath $prefs -Raw | ConvertFrom-Json
-            if (!$settings.view) { throw 'Preferences contain no selected view' }
-            Write-Host "Window '$($app.MainWindowTitle)' and preferences verified, view '$($settings.view)'"
-            if (!$app.CloseMainWindow()) { throw 'Could not send the normal close request' }
-            if (!$app.WaitForExit(20000)) { throw 'Application did not close in time' }
-            if ($app.ExitCode -ne 0) { throw "Application returned $($app.ExitCode)" }
           } finally {
             if ($app -and !$app.HasExited) {
               $app.Kill($true)
