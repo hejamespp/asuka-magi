@@ -52,6 +52,6 @@
   window.addEventListener('magi-localechange',()=>queueMicrotask(localize));
   const mark=document.createElement('div');
   mark.className='m-about';
-  mark.innerHTML='<span>ASUKA MAGI</span> &nbsp; / &nbsp; VER. 1.0.2';
+  mark.innerHTML='<span>ASUKA MAGI</span> &nbsp; / &nbsp; VER. 1.0.3';
   byId('menu').append(mark);
 })();
