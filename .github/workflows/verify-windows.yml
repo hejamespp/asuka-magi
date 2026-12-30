@@ -85,9 +85,8 @@ jobs:
             if ($entry.DisplayVersion -ne '1.0.2') { throw 'Unexpected registry version' }
             # Launch both links through Explorer's file association. A legacy link
             # reader can return a short or lossy path for a Unicode destination.
-            $shell = New-Object -ComObject WScript.Shell
             foreach ($link in @($desktopLink, $menuLink)) {
-              Write-Host "Shortcut $link, WScript path '$($shell.CreateShortcut($link).TargetPath)', expected '$exe'"
+              Write-Host "Launching shortcut $link"
               Start-Process -FilePath $link
               $deadline = [DateTime]::UtcNow.AddSeconds(60)
               do {
@@ -98,12 +97,15 @@ jobs:
                 $ready = $app -and (Test-Path -LiteralPath $prefs)
               } until ($ready -or [DateTime]::UtcNow -ge $deadline)
               if (!$ready) { throw "Startup timed out using $link" }
+              # Get-Process found an existing process. Retain a handle before closing
+              # the window, otherwise the process can disappear before we read its exit code.
+              $null = $app.Handle
               if ($app.Path -ne $exe) { throw "Wrong process path '$($app.Path)' for $link, expected '$exe'" }
               $settings = Get-Content -LiteralPath $prefs -Raw | ConvertFrom-Json
               if (!$settings.view) { throw 'Preferences contain no selected view' }
               Write-Host "Verified '$($app.Path)' window '$($app.MainWindowTitle)' and preferences, view '$($settings.view)'"
               if (!$app.CloseMainWindow()) { throw 'Could not send the normal close request' }
-              if (!$app.WaitForExit(20000)) { throw 'Application did not close in time' }
+              if (!$app.WaitForExit(20000) -or !$app.HasExited) { throw 'Application did not close in time' }
               if ($app.ExitCode -ne 0) { throw "Application returned $($app.ExitCode)" }
             }
           } finally {
