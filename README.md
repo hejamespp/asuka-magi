@@ -39,6 +39,8 @@
 
 从 [GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest) 下载。两个安装包均自带运行时，日常使用无需额外安装 Node.js。
 
+> 请使用 v1.0.3 发布页中的安装包和校验文件。该版本自动生成的源码压缩包仍含指向 v1.0.2 的旧下载链接。
+
 | 平台 | v1.0.3 安装包 | 安装方式 |
 | --- | --- | --- |
 | **Windows x64** | [下载 .exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/ASUKA-MAGI-Setup-1.0.3-x64.exe) | 双击后点「下一步」，在「选择安装位置」中点「浏览」或输入路径，再点「安装」。 |
@@ -100,7 +102,11 @@ npm run dist
 
 ## 致谢与素材说明
 
-这是一个非官方同人项目，不代表《新世纪福音战士》权利方、OpenAI 或上游项目。会话监视核心改编自 Arthur / Double Geste 的 [Agent Standup 1.56.0](https://github.com/Atoll92/agent-standup)，其 MIT 许可见 [`core/LICENSE`](core/LICENSE)。角色和美术素材不随该软件许可授权，详情见 [`NOTICE.md`](NOTICE.md)。
+ASUKA MAGI 是个人制作的非官方、非商业 EVA 同人项目，与《新世纪福音战士》权利方、OpenAI 和 Agent Standup 无隶属或背书关系。
+
+- **软件代码**：会话监视核心改编自 Arthur / Double Geste 的 [Agent Standup 1.56.0](https://github.com/Atoll92/agent-standup)，保留其 MIT 版权声明及许可 [`core/LICENSE`](core/LICENSE)。本项目拥有权利的软件代码修改同样采用 MIT，见 [`LICENSE`](LICENSE)。
+- **角色、美术与标志**：同人角色及美术素材不属于 MIT 授权范围，仅供个人非商业同人体验，不授予商业使用、再许可或超出权利方许可范围的分发权。EVA 角色、名称、标志及相关知识产权归各自权利人所有；本项目未取得或声称取得官方授权。
+- 尊重 [Khara 官方同人创作指南](https://www.khara.co.jp/guideline/)。如有权利方面的问题，欢迎通过 Issues 联系维护者处理。完整说明见 [`NOTICE.md`](NOTICE.md)。
 
 试用之后，欢迎到 [Issues](https://github.com/hejamespp/asuka-magi/issues) 反馈。喜欢的话，给香香点个 Star 吧。
 
@@ -147,6 +153,8 @@ The practical features of Agent Standup are still here: filtering multiple sessi
 ### Download and install
 
 Download from [GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest). Both installers include the required runtime, so you don't need to install Node.js separately to use the app.
+
+> Use the installer and checksum files on the v1.0.3 release page. Its auto-generated source archives still contain old links to v1.0.2.
 
 | Platform | v1.0.3 installer | How to install |
 | --- | --- | --- |
@@ -199,7 +207,7 @@ npm run dist
 
 The build script downloads both x64 Electron 45.8.2 runtimes and verifies their SHA-256 hashes. Installers are written to `dist/`. Set `ELECTRON_MIRROR` to use a mirror directory for the same Electron version. The v1.0.3 installers were built on a standalone cloud machine. The Windows release uses NSIS zlib compression rather than the default LZMA, with identical installer logic.
 
-For development, run `MAGI_DEMO=1 npm start` to launch a local demo environment without real session records on port 14749. Browser tests also require Playwright and Google Chrome. Run `node qa/bay.cjs`, `node qa/ui.cjs`, `node qa/scenes.cjs`, `node qa/state.cjs`, `node qa/lights.cjs` and `node qa/commander.cjs`. For the interactive three-language regression, run `node qa/i18n-ui.cjs` with Playwright installed; set `CHROME` to your Chromium binary if needed. This test starts its own isolated worker.0.3 installer checksum, default installation, custom-folder migration, in-place upgrade, simulated-session launch and uninstallation.
+For development, run `MAGI_DEMO=1 npm start` to launch a local demo environment without real session records on port 14749. Browser tests also require Playwright and Google Chrome. Run `node qa/bay.cjs`, `node qa/ui.cjs`, `node qa/scenes.cjs`, `node qa/state.cjs`, `node qa/lights.cjs` and `node qa/commander.cjs`. For the interactive three-language regression, run `node qa/i18n-ui.cjs` with Playwright installed; set `CHROME` to your Chromium binary if needed. This test starts its own isolated worker.
 
 - [`desktop/`](desktop/): Electron desktop window and local service.
 - [`core/`](core/): Session reading, activity parsing and UI. Characters and scenes live in [`core/public/asuka/`](core/public/asuka/).
@@ -209,6 +217,10 @@ For development, run `MAGI_DEMO=1 npm start` to launch a local demo environment 
 
 ### Credits and artwork
 
-This is an unofficial fan project. It is not affiliated with the rights holders of Neon Genesis Evangelion, OpenAI or the upstream project. The session-monitoring core is adapted from [Agent Standup 1.56.0](https://github.com/Atoll92/agent-standup) by Arthur / Double Geste. Its MIT license is available in [`core/LICENSE`](core/LICENSE). Character and artwork rights are not granted by that software license. See [`NOTICE.md`](NOTICE.md) for details.
+ASUKA MAGI is an unofficial, personal, non-commercial Evangelion fan project. It is not affiliated with or endorsed by the Evangelion rights holders, OpenAI, or Agent Standup.
+
+- **Software code:** The monitoring core is adapted from [Agent Standup 1.56.0](https://github.com/Atoll92/agent-standup) by Arthur / Double Geste; its original copyright and MIT license are retained in [`core/LICENSE`](core/LICENSE). Our own software modifications are also MIT-licensed; see [`LICENSE`](LICENSE).
+- **Characters, artwork and marks:** Fan artwork is excluded from the MIT license and intended only for personal, non-commercial fan enjoyment. No commercial, sublicensing or redistribution rights beyond the applicable rights holders' permission are granted. Evangelion characters, names, marks and related intellectual property belong to their respective rights holders; no official authorization is claimed.
+- Please respect [Khara's fan creation guidelines](https://www.khara.co.jp/guideline-en/). Rights-related concerns can be raised through Issues; see [`NOTICE.md`](NOTICE.md) for details.
 
 Try it out and share feedback in [Issues](https://github.com/hejamespp/asuka-magi/issues). If you like it, give Asuka a Star! ⭐

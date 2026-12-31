@@ -36,6 +36,8 @@
 
 [GitHub Releases](https://github.com/hejamespp/asuka-magi/releases/latest) のインストーラーにはランタイムが同梱されています。配布版を使うだけなら Node.js のインストールは不要です。**日本語表示は v1.0.3 の配布版から利用できます。**
 
+> v1.0.3 のリリースページにあるインストーラーとチェックサムをご利用ください。自動生成されたソースアーカイブには v1.0.2 への古いリンクが残っています。
+
 | OS | v1.0.3 の配布ファイル | インストール |
 | --- | --- | --- |
 | Windows x64 | [.exe](https://github.com/hejamespp/asuka-magi/releases/download/v1.0.3/ASUKA-MAGI-Setup-1.0.3-x64.exe) | インストーラーを開き、保存先を選んでインストールします。 |
@@ -75,6 +77,10 @@ npm run dist
 
 ## クレジット
 
-本アプリは非公式のファンプロジェクトです。『新世紀エヴァンゲリオン』の権利者、OpenAI、上流プロジェクトの公式アプリではありません。セッション監視の基盤は Arthur / Double Geste による [Agent Standup 1.56.0](https://github.com/Atoll92/agent-standup) を基にしています。ソフトウェアの MIT ライセンスは [core/LICENSE](../core/LICENSE) をご覧ください。このライセンスによってキャラクターやアートの利用権が付与されるわけではありません。詳細は [NOTICE.md](../NOTICE.md) に記載しています。
+ASUKA MAGI は、個人が制作した非公式・非営利の『エヴァンゲリオン』ファンプロジェクトです。作品の権利者、OpenAI、Agent Standup とは関係なく、公式の承認を受けたものではありません。
+
+- **ソフトウェアのコード**：Arthur / Double Geste による [Agent Standup 1.56.0](https://github.com/Atoll92/agent-standup) を基にしています。上流の著作権表示と MIT ライセンスは [core/LICENSE](../core/LICENSE) にそのまま掲載しています。当プロジェクト独自のコード変更も MIT ライセンスです（[LICENSE](../LICENSE)）。
+- **キャラクター・イラスト・標章**：ファンアートは MIT ライセンスの対象外であり、個人の非営利のファン活動として楽しむためのものです。商用利用、再許諾、権利者の許諾範囲を超える再配布の権利は付与しません。作品のキャラクター、名称、標章等に関する権利は各権利者に帰属します。公式の許諾を取得したとは主張していません。
+- [株式会社カラーのファン創作物公開ガイドライン](https://www.khara.co.jp/guideline/) を尊重してください。権利に関するお問い合わせは Issues へお願いします。詳細は [NOTICE.md](../NOTICE.md) をご覧ください。
 
 ご意見や不具合報告は [Issues](https://github.com/hejamespp/asuka-magi/issues) へどうぞ。
